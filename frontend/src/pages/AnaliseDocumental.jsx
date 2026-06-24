@@ -46,7 +46,7 @@ function DocChecklist({ documentos }) {
   );
 }
 
-function PrestadorCard({ p, onAnalisar, analisando }) {
+function PrestadorCard({ p, onAnalisar, onCorrigir, analisando, corrigindo }) {
   const navigate = useNavigate();
   const [color, label] = STATUS_BADGE[p.status] || ['gray', p.status];
   const pendencias = p.documentos?.filter((d) => d.status !== 'OK') || [];
@@ -82,16 +82,22 @@ function PrestadorCard({ p, onAnalisar, analisando }) {
         <Alert type="success">Documentação válida. Pronto para gerar contrato.</Alert>
       )}
 
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-2 mt-2 flex-wrap">
         <Button variant="ghost" onClick={() => alert('Funcionalidade de e-mail será integrada em produção.')}>
           ✉ Notificar prestador
         </Button>
         {!jaAnalisado && (
-          <Button
-            disabled={analisando === p.id}
-            onClick={() => onAnalisar(p.id)}
-          >
+          <Button disabled={analisando === p.id} onClick={() => onAnalisar(p.id)}>
             {analisando === p.id ? 'Analisando...' : '🔍 Analisar documentação'}
+          </Button>
+        )}
+        {p.status === 'DOCUMENTACAO_PENDENTE' && (
+          <Button
+            variant="ghost"
+            disabled={corrigindo === p.id}
+            onClick={() => onCorrigir(p.id)}
+          >
+            {corrigindo === p.id ? 'Resetando...' : '↩ Corrigir e reanalisar'}
           </Button>
         )}
         {p.status === 'DOCUMENTACAO_OK' && (
@@ -105,6 +111,7 @@ function PrestadorCard({ p, onAnalisar, analisando }) {
 export default function AnaliseDocumental() {
   const [prestadores, setPrestadores] = useState([]);
   const [analisando, setAnalisando] = useState(null);
+  const [corrigindo, setCorrigindo] = useState(null);
   const [erro, setErro] = useState(null);
   const [aba, setAba] = useState('pendentes');
 
@@ -124,6 +131,20 @@ export default function AnaliseDocumental() {
       setErro(err.response?.data?.error || 'Erro ao analisar documentação.');
     } finally {
       setAnalisando(null);
+    }
+  }
+
+  async function corrigir(prestadorId) {
+    setCorrigindo(prestadorId);
+    setErro(null);
+    try {
+      await api.post(`/documentos/corrigir/${prestadorId}`);
+      setAba('pendentes');
+      carregar();
+    } catch (err) {
+      setErro(err.response?.data?.error || 'Erro ao resetar documentação.');
+    } finally {
+      setCorrigindo(null);
     }
   }
 
@@ -178,7 +199,7 @@ export default function AnaliseDocumental() {
           </p>
         ) : (
           lista.map((p) => (
-            <PrestadorCard key={p.id} p={p} onAnalisar={analisar} analisando={analisando} />
+            <PrestadorCard key={p.id} p={p} onAnalisar={analisar} onCorrigir={corrigir} analisando={analisando} corrigindo={corrigindo} />
           ))
         )}
       </Card>

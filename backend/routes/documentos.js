@@ -53,4 +53,25 @@ router.post('/analisar/:prestadorId', async (req, res) => {
   }
 });
 
+// Retorno para correção — reseta prestador para CADASTRO_PENDENTE e limpa status dos documentos.
+router.post('/corrigir/:prestadorId', async (req, res) => {
+  try {
+    const prestadorId = Number(req.params.prestadorId);
+
+    await prisma.documento.updateMany({
+      where: { prestadorId },
+      data: { status: 'INCOMPLETO' },
+    });
+
+    await prisma.prestador.update({
+      where: { id: prestadorId },
+      data: { status: STATUS_PRESTADOR.CADASTRO_PENDENTE },
+    });
+
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
