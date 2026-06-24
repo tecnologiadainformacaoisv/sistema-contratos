@@ -4,6 +4,33 @@ import { Card, Button, Input, Select, Textarea, Alert, Steps } from '../componen
 
 const MUNICIPIOS = ['Fortaleza', 'Caucaia', 'Maracanaú', 'Sobral', 'Outros'];
 
+const mask = {
+  cnpj: (v) => v.replace(/\D/g, '').slice(0, 14)
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2}\.\d{3})(\d)/, '$1.$2')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2'),
+
+  cpf: (v) => v.replace(/\D/g, '').slice(0, 11)
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2'),
+
+  agencia: (v) => v.replace(/\D/g, '').slice(0, 6),
+
+  conta: (v) => {
+    const d = v.replace(/\D/g, '').slice(0, 10);
+    return d.length > 1 ? d.slice(0, -1) + '-' + d.slice(-1) : d;
+  },
+
+  valor: (v) => {
+    const d = v.replace(/\D/g, '').slice(0, 10);
+    if (!d) return '';
+    const num = (parseInt(d, 10) / 100).toFixed(2);
+    return num.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  },
+};
+
 const DOCS = [
   ['cartaoCnpj', 'Cartão CNPJ'],
   ['contratoSocial', 'Contrato social'],
@@ -60,12 +87,12 @@ function Etapa1({ form, onChange, onNext }) {
       <Card title="Dados do prestador">
         <Input label="Razão social *" value={form.razaoSocial || ''} onChange={(e) => onChange('razaoSocial', e.target.value)} placeholder="Ex.: Clínica São João Ltda" required />
         <div className="grid grid-cols-2 gap-3">
-          <Input label="CNPJ *" value={form.cnpj || ''} onChange={(e) => onChange('cnpj', e.target.value)} placeholder="00.000.000/0001-00" required />
-          <Input label="Inscrição estadual" value={form.inscricaoEstadual || ''} onChange={(e) => onChange('inscricaoEstadual', e.target.value)} placeholder="Opcional" />
+          <Input label="CNPJ *" value={form.cnpj || ''} onChange={(e) => onChange('cnpj', mask.cnpj(e.target.value))} placeholder="00.000.000/0001-00" inputMode="numeric" required />
+          <Input label="Inscrição estadual" value={form.inscricaoEstadual || ''} onChange={(e) => onChange('inscricaoEstadual', e.target.value.replace(/\D/g, ''))} placeholder="Opcional" inputMode="numeric" />
         </div>
         <Input label="Representante legal *" value={form.representanteNome || ''} onChange={(e) => onChange('representanteNome', e.target.value)} placeholder="Nome completo" required />
         <div className="grid grid-cols-2 gap-3">
-          <Input label="CPF do representante *" value={form.representanteCpf || ''} onChange={(e) => onChange('representanteCpf', e.target.value)} placeholder="000.000.000-00" required />
+          <Input label="CPF do representante *" value={form.representanteCpf || ''} onChange={(e) => onChange('representanteCpf', mask.cpf(e.target.value))} placeholder="000.000.000-00" inputMode="numeric" required />
           <Input label="Cargo" value={form.representanteCargo || ''} onChange={(e) => onChange('representanteCargo', e.target.value)} placeholder="Ex.: Diretor" />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -77,7 +104,7 @@ function Etapa1({ form, onChange, onNext }) {
         </div>
         <Textarea label="Objeto do contrato *" rows={2} value={form.objetoContrato || ''} onChange={(e) => onChange('objetoContrato', e.target.value)} placeholder="Descreva brevemente o serviço contratado..." required />
         <div className="grid grid-cols-2 gap-3">
-          <Input label="Valor mensal (R$) *" value={form.valorMensal || ''} onChange={(e) => onChange('valorMensal', e.target.value)} placeholder="0,00" required />
+          <Input label="Valor mensal (R$) *" value={form.valorMensal || ''} onChange={(e) => onChange('valorMensal', mask.valor(e.target.value))} placeholder="0,00" inputMode="numeric" required />
           <Input label="Vigência inicial *" type="date" value={form.vigenciaInicial || ''} onChange={(e) => onChange('vigenciaInicial', e.target.value)} required />
         </div>
       </Card>
@@ -86,10 +113,10 @@ function Etapa1({ form, onChange, onNext }) {
         <Card title="Dados bancários">
           <div className="grid grid-cols-2 gap-3">
             <Input label="Banco *" value={form.banco || ''} onChange={(e) => onChange('banco', e.target.value)} placeholder="Ex.: Bradesco" required />
-            <Input label="Agência *" value={form.agencia || ''} onChange={(e) => onChange('agencia', e.target.value)} placeholder="0000" required />
+            <Input label="Agência *" value={form.agencia || ''} onChange={(e) => onChange('agencia', mask.agencia(e.target.value))} placeholder="0000" inputMode="numeric" required />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Input label="Conta *" value={form.conta || ''} onChange={(e) => onChange('conta', e.target.value)} placeholder="00000-0" required />
+            <Input label="Conta *" value={form.conta || ''} onChange={(e) => onChange('conta', mask.conta(e.target.value))} placeholder="00000-0" inputMode="numeric" required />
             <Select label="Tipo" value={form.tipoConta || 'Corrente'} onChange={(e) => onChange('tipoConta', e.target.value)}>
               <option>Corrente</option>
               <option>Poupança</option>
