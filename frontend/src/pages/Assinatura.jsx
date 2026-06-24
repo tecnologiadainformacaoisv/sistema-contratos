@@ -124,7 +124,15 @@ export default function Assinatura() {
 
                 <Signatarios contrato={c} />
 
-                <div className="flex gap-2 mt-4">
+                <div className="flex gap-2 mt-4 flex-wrap">
+                  <a
+                    href={`/api/contratos/${c.id}/pdf`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#CBD5E1] text-[12.5px] font-medium text-[#374151] hover:bg-[#F1F5F9] transition-colors"
+                  >
+                    📄 Baixar PDF
+                  </a>
                   <Button variant="ghost" className="flex-1" onClick={() => alert('Link reenviado (mock)')}>
                     ↻ Reenviar link
                   </Button>

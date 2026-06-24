@@ -2,6 +2,7 @@ const express = require('express');
 const prisma = require('../prismaClient');
 const { gerarMinutaContrato } = require('../services/claude');
 const { carregarModelo } = require('../services/modelos');
+const { gerarPdfContrato } = require('../services/pdf');
 const { enviarParaAssinatura } = require('../services/assinatura');
 const { STATUS_CONTRATO, TIPO_ADITIVO } = require('../constants');
 
@@ -89,6 +90,27 @@ router.post('/:id/aprovar', async (req, res) => {
     });
 
     res.json(contrato);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Etapa 5 — geração do PDF a partir da minuta aprovada, entregue como download.
+router.get('/:id/pdf', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
+  try {
+    const contrato = await prisma.contrato.findUnique({
+      where: { id },
+      include: { prestador: true },
+    });
+    if (!contrato) return res.status(404).json({ error: 'Contrato não encontrado' });
+
+    const pdfBuffer = await gerarPdfContrato({ contrato, prestador: contrato.prestador });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="contrato-${String(id).padStart(3, '0')}-2026.pdf"`);
+    res.send(pdfBuffer);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

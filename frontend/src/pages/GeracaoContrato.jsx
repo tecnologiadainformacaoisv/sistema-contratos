@@ -74,7 +74,7 @@ function ContratoPreview({ contrato, prestador }) {
       </div>
       <div className="mb-2.5">
         <strong>Cláusula 4ª — Da vigência</strong><br />
-        {v(new Date(contrato.vigenciaInicio).toLocaleDateString('pt-BR'))} a {v(new Date(contrato.vigenciaFim).toLocaleDateString('pt-BR'))}
+        {v(contrato.vigenciaInicio ? new Date(contrato.vigenciaInicio).toLocaleDateString('pt-BR') : '—')} a {v(contrato.vigenciaFim ? new Date(contrato.vigenciaFim).toLocaleDateString('pt-BR') : '—')}
       </div>
       <div className="text-[10.5px] text-[#94a3b8] mt-3">(...) demais cláusulas fixas conforme modelo institucional</div>
     </div>
@@ -232,20 +232,30 @@ export default function GeracaoContrato() {
                         {c.textoMinuta}
                       </pre>
                     )}
-                    {c.status === 'AGUARDANDO_APROVACAO' && (
-                      <div className="flex gap-2">
-                        {editando === c.id ? (
+                    <div className="flex gap-2 flex-wrap">
+                      {c.status === 'AGUARDANDO_APROVACAO' && (
+                        editando === c.id ? (
                           <Button onClick={() => aprovar(c.id, document.getElementById(`minuta-${c.id}`).value)}>
                             Salvar e aprovar
                           </Button>
                         ) : (
                           <>
-                            <Button onClick={() => aprovar(c.id)}>✓ Aprovar e converter PDF</Button>
+                            <Button onClick={() => aprovar(c.id)}>✓ Aprovar</Button>
                             <Button variant="ghost" onClick={() => setEditando(c.id)}>✏ Editar cláusula</Button>
                           </>
-                        )}
-                      </div>
-                    )}
+                        )
+                      )}
+                      {['APROVADO', 'AGUARDANDO_ASSINATURA', 'ATIVO'].includes(c.status) && (
+                        <a
+                          href={`/api/contratos/${c.id}/pdf`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#CBD5E1] text-[12.5px] font-medium text-[#374151] hover:bg-[#F1F5F9] transition-colors"
+                        >
+                          📄 Baixar PDF
+                        </a>
+                      )}
+                    </div>
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-[#94a3b8] uppercase tracking-wider mb-3">Histórico</div>
