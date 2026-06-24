@@ -168,19 +168,33 @@ function Etapa2({ arquivos, onFile, onBack, onNext }) {
 }
 
 function Etapa3({ arquivos, onFile, onBack, onNext }) {
+  const todasCotacoes = COTACOES.every(([campo]) => arquivos[campo]);
   return (
     <Card title="Cotações / orçamentos (mínimo 3)">
-      <Alert type="info">
-        Cada cotação deve ter validade mínima de 60 dias e especificar valores mensais e anuais.
+      <Alert type="warning">
+        <strong>Critérios obrigatórios — cada cotação deve conter:</strong>
+        <ul className="mt-1.5 space-y-0.5 list-none">
+          {[
+            '✓ Objetivo claro do serviço contratado',
+            '✓ Unidade favorecida identificada',
+            '✓ Validade mínima de 60 dias',
+            '✓ Valores especificados mensais e anuais',
+          ].map((item) => (
+            <li key={item} className="text-[12px]">{item}</li>
+          ))}
+        </ul>
       </Alert>
       <div className="grid grid-cols-3 gap-3">
         {COTACOES.map(([campo, label]) => (
           <FileBox key={campo} label={label} campo={campo} arquivos={arquivos} onFile={onFile} />
         ))}
       </div>
+      {!todasCotacoes && (
+        <Alert type="warning">Anexe as 3 cotações para avançar.</Alert>
+      )}
       <div className="flex justify-between mt-4">
         <Button variant="ghost" onClick={onBack}>← Voltar</Button>
-        <Button onClick={onNext}>Avançar para revisão →</Button>
+        <Button onClick={onNext} disabled={!todasCotacoes}>Avançar para revisão →</Button>
       </div>
     </Card>
   );
