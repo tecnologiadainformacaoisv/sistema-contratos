@@ -135,6 +135,31 @@ router.post('/:id/assinatura', async (req, res) => {
   }
 });
 
+// Etapa 7 — arquivamento após coleta de todas as assinaturas; contrato passa a ATIVO.
+router.post('/:id/arquivar', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
+  try {
+    const contrato = await prisma.contrato.update({
+      where: { id },
+      data: { status: STATUS_CONTRATO.ATIVO, assinadoEm: new Date() },
+    });
+
+    await prisma.logAprovacao.create({
+      data: {
+        contratoId: id,
+        acao: 'ARQUIVADO',
+        usuario: req.body.usuario || 'Sistema',
+        observacao: 'Assinaturas coletadas. Contrato arquivado e ativo.',
+      },
+    });
+
+    res.json(contrato);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Etapa 9 — renovação, encerramento ou substituição via termo aditivo/distrato.
 router.post('/:id/aditivo', async (req, res) => {
   try {

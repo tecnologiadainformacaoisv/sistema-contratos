@@ -56,6 +56,7 @@ export default function Assinatura() {
   const [contratos, setContratos] = useState([]);
   const [todos, setTodos] = useState([]);
   const [enviando, setEnviando] = useState(null);
+  const [arquivando, setArquivando] = useState(null);
   const [busca, setBusca] = useState('');
 
   function carregar() {
@@ -67,6 +68,16 @@ export default function Assinatura() {
   }
 
   useEffect(carregar, []);
+
+  async function arquivar(contratoId) {
+    setArquivando(contratoId);
+    try {
+      await api.post(`/contratos/${contratoId}/arquivar`, { usuario: 'Gestor Contratual' });
+      carregar();
+    } finally {
+      setArquivando(null);
+    }
+  }
 
   async function enviarAssinatura(contratoId) {
     setEnviando(contratoId);
@@ -146,8 +157,13 @@ export default function Assinatura() {
                     </Button>
                   )}
                   {c.status === 'AGUARDANDO_ASSINATURA' && (
-                    <Button variant="warning" className="flex-1" onClick={() => alert('Contrato arquivado (mock)')}>
-                      📁 Arquivar assinado
+                    <Button
+                      variant="warning"
+                      className="flex-1"
+                      disabled={arquivando === c.id}
+                      onClick={() => arquivar(c.id)}
+                    >
+                      {arquivando === c.id ? 'Arquivando...' : '📁 Arquivar assinado'}
                     </Button>
                   )}
                 </div>
