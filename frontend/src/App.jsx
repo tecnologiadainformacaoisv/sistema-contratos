@@ -59,11 +59,6 @@ function Topbar() {
 export default function App() {
   return (
     <div className="flex h-screen bg-[#F0F4F8]">
-      <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
-        <div style={{ transform: 'rotate(-30deg)', opacity: 0.18 }} className="text-[120px] font-black text-red-600 select-none leading-none">
-          TESTANDO
-        </div>
-      </div>
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Topbar />
