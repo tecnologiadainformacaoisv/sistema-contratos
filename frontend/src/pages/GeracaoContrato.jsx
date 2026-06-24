@@ -2,12 +2,6 @@ import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { Card, Badge, Button, Input, Select, Steps, Alert } from '../components/ui';
 
-const MODELOS = [
-  'Contrato de Prestação de Serviços — Saúde',
-  'Contrato de Fornecimento de Materiais',
-  'Contrato de Locação de Equipamentos',
-  'Contrato de Prestação de Serviços Administrativos',
-];
 
 const STATUS_BADGE = {
   MINUTA_GERADA: ['gray', 'Rascunho'],
@@ -90,7 +84,8 @@ function ContratoPreview({ contrato, prestador }) {
 export default function GeracaoContrato() {
   const [prestadores, setPrestadores] = useState([]);
   const [contratos, setContratos] = useState([]);
-  const [form, setForm] = useState({ modelo: MODELOS[0], meses: '12' });
+  const [modelos, setModelos] = useState([]);
+  const [form, setForm] = useState({ modelo: '', meses: '12' });
   const [gerando, setGerando] = useState(false);
   const [editando, setEditando] = useState(null);
   const [erro, setErro] = useState(null);
@@ -100,6 +95,10 @@ export default function GeracaoContrato() {
   function carregar() {
     api.get('/prestadores').then((res) => setPrestadores(res.data.filter((p) => p.status === 'DOCUMENTACAO_OK')));
     api.get('/contratos').then((res) => setContratos(res.data));
+    api.get('/modelos').then((res) => {
+      setModelos(res.data);
+      setForm((f) => ({ ...f, modelo: f.modelo || res.data[0]?.id || '' }));
+    });
   }
 
   useEffect(carregar, []);
@@ -167,7 +166,8 @@ export default function GeracaoContrato() {
             </Select>
 
             <Select label="Modelo de contrato *" value={form.modelo} onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))} required>
-              {MODELOS.map((m) => <option key={m}>{m}</option>)}
+              <option value="">Selecionar modelo...</option>
+              {modelos.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
             </Select>
 
             <div className="grid grid-cols-2 gap-3">

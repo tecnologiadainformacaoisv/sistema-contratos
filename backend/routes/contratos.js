@@ -1,6 +1,7 @@
 const express = require('express');
 const prisma = require('../prismaClient');
 const { gerarMinutaContrato } = require('../services/claude');
+const { carregarModelo } = require('../services/modelos');
 const { enviarParaAssinatura } = require('../services/assinatura');
 const { STATUS_CONTRATO, TIPO_ADITIVO } = require('../constants');
 
@@ -14,7 +15,8 @@ router.post('/gerar', async (req, res) => {
     const prestador = await prisma.prestador.findUnique({ where: { id: Number(prestadorId) } });
     if (!prestador) return res.status(404).json({ error: 'Prestador não encontrado' });
 
-    const textoMinuta = await gerarMinutaContrato({ prestador, modeloContrato });
+    const textoModelo = carregarModelo(modeloContrato);
+    const textoMinuta = await gerarMinutaContrato({ prestador, modeloContrato: textoModelo });
 
     const contrato = await prisma.contrato.create({
       data: {

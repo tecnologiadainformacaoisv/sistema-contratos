@@ -6,6 +6,7 @@ const prestadoresRouter = require('./routes/prestadores');
 const documentosRouter = require('./routes/documentos');
 const contratosRouter = require('./routes/contratos');
 const alertasRouter = require('./routes/alertas');
+const modelosRouter = require('./routes/modelos');
 const devRouter = require('./routes/dev');
 
 const app = express();
@@ -19,6 +20,7 @@ app.use('/api/prestadores', prestadoresRouter);
 app.use('/api/documentos', documentosRouter);
 app.use('/api/contratos', contratosRouter);
 app.use('/api/alertas', alertasRouter);
+app.use('/api/modelos', modelosRouter);
 app.use('/api/dev', devRouter);
 
 app.use((err, req, res, next) => {
