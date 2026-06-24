@@ -1,0 +1,13 @@
+node_modules/
+.env
+dist/
+*.log
+
+# Banco SQLite e arquivos enviados (dados sensíveis de prestadores)
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/storage/
+
+# Editor
+.vscode/
+.DS_Store

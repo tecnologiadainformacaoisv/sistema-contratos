@@ -1,0 +1,65 @@
+const express = require('express');
+const prisma = require('../prismaClient');
+const upload = require('../middleware/upload');
+const { STATUS_PRESTADOR } = require('../constants');
+
+const router = express.Router();
+
+// Etapa 1 — cadastro do prestador + documentos obrigatórios anexados.
+router.post('/', upload.any(), async (req, res) => {
+  try {
+    const dados = req.body;
+    const prestador = await prisma.prestador.create({
+      data: {
+        razaoSocial: dados.razaoSocial,
+        cnpj: dados.cnpj,
+        inscricaoEstadual: dados.inscricaoEstadual || null,
+        representanteNome: dados.representanteNome,
+        representanteCpf: dados.representanteCpf,
+        representanteCargo: dados.representanteCargo,
+        municipio: dados.municipio,
+        unidadeFavorecida: dados.unidadeFavorecida,
+        objetoContrato: dados.objetoContrato,
+        valorMensal: parseFloat(dados.valorMensal),
+        vigenciaInicial: new Date(dados.vigenciaInicial),
+        banco: dados.banco,
+        agencia: dados.agencia,
+        conta: dados.conta,
+        pix: dados.pix || null,
+        status: STATUS_PRESTADOR.CADASTRO_PENDENTE,
+        documentos: {
+          create: (req.files || []).map((file) => ({
+            tipo: file.fieldname,
+            nomeArquivo: file.originalname,
+            caminho: file.path,
+            status: 'INCOMPLETO',
+          })),
+        },
+      },
+      include: { documentos: true },
+    });
+
+    res.status(201).json(prestador);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.get('/', async (req, res) => {
+  const prestadores = await prisma.prestador.findMany({
+    include: { documentos: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json(prestadores);
+});
+
+router.get('/:id', async (req, res) => {
+  const prestador = await prisma.prestador.findUnique({
+    where: { id: Number(req.params.id) },
+    include: { documentos: true, contratos: true },
+  });
+  if (!prestador) return res.status(404).json({ error: 'Prestador não encontrado' });
+  res.json(prestador);
+});
+
+module.exports = router;

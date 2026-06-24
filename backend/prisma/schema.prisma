@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite nao suporta enum nativo no Prisma; valores validados em backend/constants.js
+// StatusPrestador: CADASTRO_PENDENTE | EM_ANALISE | DOCUMENTACAO_OK | DOCUMENTACAO_PENDENTE
+// StatusContrato: MINUTA_GERADA | AGUARDANDO_APROVACAO | APROVADO | AGUARDANDO_ASSINATURA | ATIVO | VENCIDO | ENCERRADO | SUBSTITUIDO
+// StatusDocumento: OK | VENCIDO | AUSENTE | INCOMPLETO
+// TipoAditivo: RENOVACAO | ENCERRAMENTO | SUBSTITUICAO
+
+model Prestador {
+  id                 Int      @id @default(autoincrement())
+  razaoSocial        String
+  cnpj               String   @unique
+  inscricaoEstadual  String?
+  representanteNome  String
+  representanteCpf   String
+  representanteCargo String
+  municipio          String
+  unidadeFavorecida  String
+  objetoContrato     String
+  valorMensal        Float
+  vigenciaInicial    DateTime
+  banco              String
+  agencia            String
+  conta              String
+  pix                String?
+  status             String   @default("CADASTRO_PENDENTE")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  documentos Documento[]
+  contratos  Contrato[]
+}
+
+model Documento {
+  id          Int       @id @default(autoincrement())
+  prestadorId Int
+  prestador   Prestador @relation(fields: [prestadorId], references: [id])
+  tipo        String
+  nomeArquivo String
+  caminho     String
+  validade    DateTime?
+  status      String    @default("INCOMPLETO")
+  observacao  String?
+  createdAt   DateTime  @default(now())
+}
+
+model Contrato {
+  id             Int       @id @default(autoincrement())
+  prestadorId    Int
+  prestador      Prestador @relation(fields: [prestadorId], references: [id])
+  modeloUsado    String
+  textoMinuta    String
+  status         String    @default("MINUTA_GERADA")
+  aprovadoPor    String?
+  aprovadoEm     DateTime?
+  pdfCaminho     String?
+  assinadoEm     DateTime?
+  vigenciaInicio DateTime
+  vigenciaFim    DateTime
+  valorMensal    Float
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  aditivos      Aditivo[]
+  logsAprovacao LogAprovacao[]
+}
+
+model Aditivo {
+  id              Int       @id @default(autoincrement())
+  contratoId      Int
+  contrato        Contrato  @relation(fields: [contratoId], references: [id])
+  tipo            String
+  textoDocumento  String
+  novaVigenciaFim DateTime?
+  novoValor       Float?
+  assinadoEm      DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+model LogAprovacao {
+  id         Int      @id @default(autoincrement())
+  contratoId Int
+  contrato   Contrato @relation(fields: [contratoId], references: [id])
+  acao       String
+  usuario    String
+  observacao String?
+  createdAt  DateTime @default(now())
+}

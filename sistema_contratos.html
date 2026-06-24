@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Contratos — ISV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F0F4F8;color:#1a2b42;font-size:14px;height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+.sidebar{width:220px;background:#0A2647;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo-title{font-size:13px;font-weight:700;color:#fff;letter-spacing:0.03em;line-height:1.3}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;letter-spacing:0.05em}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{font-size:9px;font-weight:700;color:rgba(255,255,255,0.3);letter-spacing:0.1em;padding:10px 18px 4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;color:rgba(255,255,255,0.6);font-size:12.5px;border-left:3px solid transparent;transition:all 0.15s}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.1);color:#fff;border-left-color:#2196F3}
+.nav-item .icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#E53935;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px}
+.sidebar-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.08)}
+.user-row{display:flex;align-items:center;gap:8px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:#2196F3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:11px;color:rgba(255,255,255,0.7);font-weight:500}
+.user-role{font-size:10px;color:rgba(255,255,255,0.35)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;color:#1a2b42}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:500;transition:all 0.15s}
+.btn-primary{background:#2196F3;color:#fff}
+.btn-primary:hover{background:#1976D2}
+.btn-ghost{background:transparent;color:#64748b;border:1px solid #CBD5E1}
+.btn-ghost:hover{background:#F1F5F9}
+.btn-success{background:#2E7D32;color:#fff}
+.btn-warning{background:#F57C00;color:#fff}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:#374151}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;border:1px solid #E2E8F0;padding:16px 18px}
+.stat-label{font-size:11px;color:#64748b;font-weight:500;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:700;color:#1a2b42;line-height:1}
+.stat-sub{font-size:11px;color:#94a3b8;margin-top:4px}
+.stat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;padding:8px 12px;text-align:left;border-bottom:1px solid #E2E8F0;background:#F8FAFC}
+.table td{padding:10px 12px;border-bottom:1px solid #F1F5F9;font-size:12.5px;color:#374151}
+.table tr:hover td{background:#F8FAFC}
+.table tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:#DCFCE7;color:#166534}
+.badge-red{background:#FEE2E2;color:#991B1B}
+.badge-yellow{background:#FEF9C3;color:#854D0E}
+.badge-blue{background:#DBEAFE;color:#1E40AF}
+.badge-gray{background:#F1F5F9;color:#475569}
+.badge-orange{background:#FFEDD5;color:#9A3412}
+.steps{display:flex;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:4px}
+.step{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:11.5px;font-weight:500}
+.step-done{background:#DCFCE7;color:#166534}
+.step-active{background:#2196F3;color:#fff}
+.step-pending{background:#F1F5F9;color:#94a3b8}
+.step-arrow{color:#CBD5E1;font-size:12px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;display:block}
+.form-input{width:100%;padding:8px 11px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;color:#1a2b42;background:#fff;outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:#2196F3;box-shadow:0 0 0 3px rgba(33,150,243,0.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upload-box{border:2px dashed #CBD5E1;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:all 0.15s;background:#F8FAFC}
+.upload-box:hover{border-color:#2196F3;background:#EFF6FF}
+.upload-icon{font-size:22px;margin-bottom:6px}
+.upload-label{font-size:12px;color:#64748b}
+.upload-hint{font-size:10px;color:#94a3b8;margin-top:2px}
+.file-item{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#F8FAFC;border-radius:6px;margin-top:6px;border:1px solid #E2E8F0}
+.file-name{font-size:12px;color:#374151;flex:1}
+.file-status{font-size:10px;font-weight:600}
+.alert{padding:10px 14px;border-radius:8px;font-size:12.5px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.alert-info{background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE}
+.alert-warning{background:#FFFBEB;color:#854D0E;border:1px solid #FDE68A}
+.alert-success{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+.alert-danger{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:#E2E8F0}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{position:absolute;left:-20px;top:3px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;z-index:1}
+.tl-dot-done{background:#2196F3}
+.tl-dot-active{background:#F57C00}
+.tl-dot-pending{background:#CBD5E1}
+.tl-title{font-size:12.5px;font-weight:600;color:#374151}
+.tl-desc{font-size:11.5px;color:#64748b;margin-top:2px}
+.tl-time{font-size:10.5px;color:#94a3b8;margin-top:2px}
+.progress-bar{height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px;margin-top:8px}
+.bar{flex:1;border-radius:4px 4px 0 0;min-width:0;position:relative;cursor:pointer}
+.bar-label{font-size:9px;color:#64748b;text-align:center;margin-top:4px}
+.bar-val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:#374151}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-legend{flex:1}
+.donut-legend-item{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11.5px;color:#374151}
+.donut-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:480px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25)}
+.modal-header{padding:18px 20px 14px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:600;color:#1a2b42}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:#94a3b8;line-height:1}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:8px}
+.vig-card{border:1px solid #E2E8F0;border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.vig-card:hover{background:#F8FAFC}
+.vig-left{flex:1;min-width:0}
+.vig-name{font-size:12.5px;font-weight:600;color:#374151}
+.vig-info{font-size:11px;color:#64748b;margin-top:2px}
+.vig-days{text-align:right;flex-shrink:0}
+.vig-days-num{font-size:20px;font-weight:700}
+.vig-days-label{font-size:10px;color:#64748b}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #E2E8F0;margin-bottom:20px}
+.tab{padding:8px 16px;font-size:12.5px;font-weight:500;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab:hover{color:#1a2b42}
+.tab.active{color:#2196F3;border-bottom-color:#2196F3}
+.section-title{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:4px 10px;border-radius:20px;border:1px solid #CBD5E1;font-size:11.5px;color:#475569;cursor:pointer;transition:all 0.15s}
+.chip:hover,.chip.active{background:#2196F3;color:#fff;border-color:#2196F3}
+.screen{display:none}
+.screen.active{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-title">Sistema de Contratos</div>
+    <div class="logo-sub">GESTÃO ADMINISTRATIVA</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard',this)"><span class="icon">⊞</span> Dashboard</div>
+    <div class="nav-section">Contratos</div>
+    <div class="nav-item" onclick="goTo('cadastro',this)"><span class="icon">＋</span> Novo prestador</div>
+    <div class="nav-item" onclick="goTo('analise',this)"><span class="icon">🔍</span> Análise documental <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="goTo('geracao',this)"><span class="icon">📄</span> Geração e aprovação</div>
+    <div class="nav-item" onclick="goTo('assinatura',this)"><span class="icon">✍</span> Assinatura e arquivo</div>
+    <div class="nav-section">Gestão</div>
+    <div class="nav-item" onclick="goTo('vigencia',this)"><span class="icon">🔔</span> Vigência e alertas <span class="nav-badge">5</span></div>
+    <div class="nav-item" onclick="goTo('relatorios',this)"><span class="icon">📊</span> Relatórios</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar">GC</div>
+      <div><div class="user-name">Gestor Contratual</div><div class="user-role">Administrador</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="goTo('vigencia',null)">🔔 <span style="background:#E53935;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;margin-left:2px">5</span></button>
+      <button class="btn btn-primary" onclick="goTo('cadastro',null)">＋ Novo contrato</button>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="s-dashboard">
+      <div class="grid-4">
+        <div class="stat-card"><div class="stat-label">Contratos ativos</div><div class="stat-value" style="color:#2196F3">142</div><div class="stat-sub"><span class="stat-dot" style="background:#22C55E"></span>+8 este mês</div></div>
+        <div class="stat-card"><div class="stat-label">Vencendo em 30 dias</div><div class="stat-value" style="color:#F57C00">18</div><div class="stat-sub"><span class="stat-dot" style="background:#F57C00"></span>Requer atenção</div></div>
+        <div class="stat-card"><div class="stat-label">Vencidos</div><div class="stat-value" style="color:#E53935">5</div><div class="stat-sub"><span class="stat-dot" style="background:#E53935"></span>Ação necessária</div></div>
+        <div class="stat-card"><div class="stat-label">Valor total contratado</div><div class="stat-value" style="font-size:18px">R$ 4,2M</div><div class="stat-sub"><span class="stat-dot" style="background:#2196F3"></span>Ano vigente</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Contratos por status</div></div>
+          <div class="donut-wrap">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#E2E8F0" stroke-width="12"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#2196F3" stroke-width="12" stroke-dasharray="138 82" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#F57C00" stroke-width="12" stroke-dasharray="41 179" stroke-dashoffset="-138" transform="rotate(-90 45 45)"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#E53935" stroke-width="12" stroke-dasharray="14 206" stroke-dashoffset="-179" transform="rotate(-90 45 45)"/>
+              <text x="45" y="49" text-anchor="middle" font-size="13" font-weight="700" fill="#1a2b42">142</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#2196F3"></div>Ativos <strong style="margin-left:auto">119</strong></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#F57C00"></div>A vencer <strong style="margin-left:auto">18</strong></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#E53935"></div>Vencidos <strong style="margin-left:auto">5</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Novos contratos — 2025</div></div>
+          <div class="bar-chart">
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#BFDBFE;height:45px"><span class="bar-val">12</span></div><div class="bar-label">Jan</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#BFDBFE;height:38px"><span class="bar-val">10</span></div><div class="bar-label">Fev</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#2196F3;height:60px"><span class="bar-val">16</span></div><div class="bar-label">Mar</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#BFDBFE;height:30px"><span class="bar-val">8</span></div><div class="bar-label">Abr</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#BFDBFE;height:52px"><span class="bar-val">14</span></div><div class="bar-label">Mai</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center;flex:1"><div class="bar" style="background:#1565C0;height:68px"><span class="bar-val">18</span></div><div class="bar-label">Jun</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Contratos recentes</div><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px">Ver todos</button></div>
+        <table class="table">
+          <thead><tr><th>Prestador</th><th>Objeto</th><th>Município</th><th>Vigência</th><th>Valor mensal</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Clínica São João Ltda</td><td>Serviços médicos</td><td>Fortaleza</td><td>31/12/2025</td><td>R$ 18.500</td><td><span class="badge badge-green">● Ativo</span></td><td><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="goTo('assinatura',null)">Abrir</button></td></tr>
+            <tr><td>Farmácia Central ME</td><td>Medicamentos</td><td>Caucaia</td><td>30/06/2025</td><td>R$ 6.200</td><td><span class="badge badge-red">● Vencido</span></td><td><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="goTo('vigencia',null)">Renovar</button></td></tr>
+            <tr><td>Transporte Saúde S/A</td><td>Transporte pacientes</td><td>Maracanaú</td><td>15/07/2025</td><td>R$ 9.800</td><td><span class="badge badge-yellow">● A vencer</span></td><td><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="goTo('vigencia',null)">Ver</button></td></tr>
+            <tr><td>TechLab Diagnósticos</td><td>Exames laboratoriais</td><td>Fortaleza</td><td>28/02/2026</td><td>R$ 22.100</td><td><span class="badge badge-green">● Ativo</span></td><td><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px">Abrir</button></td></tr>
+            <tr><td>Manutenção Predial Boa Vista</td><td>Manutenção preventiva</td><td>Sobral</td><td>31/08/2025</td><td>R$ 4.300</td><td><span class="badge badge-yellow">● A vencer</span></td><td><button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="goTo('vigencia',null)">Ver</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="screen" id="s-cadastro">
+      <div class="steps">
+        <div class="step step-active">① Dados do prestador</div><div class="step-arrow">›</div>
+        <div class="step step-pending">② Documentos</div><div class="step-arrow">›</div>
+        <div class="step step-pending">③ Cotações</div><div class="step-arrow">›</div>
+        <div class="step step-pending">④ Revisão</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">Dados do prestador</div>
+          <div class="form-group"><label class="form-label">Razão social *</label><input class="form-input" type="text" placeholder="Ex.: Clínica São João Ltda"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">CNPJ *</label><input class="form-input" type="text" placeholder="00.000.000/0001-00"></div>
+            <div class="form-group"><label class="form-label">Inscrição estadual</label><input class="form-input" type="text" placeholder="Opcional"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Representante legal *</label><input class="form-input" type="text" placeholder="Nome completo"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">CPF do representante *</label><input class="form-input" type="text" placeholder="000.000.000-00"></div>
+            <div class="form-group"><label class="form-label">Cargo</label><input class="form-input" type="text" placeholder="Ex.: Diretor"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Município *</label><select class="form-input"><option>Selecionar...</option><option>Fortaleza</option><option>Caucaia</option><option>Maracanaú</option><option>Sobral</option></select></div>
+          <div class="form-group"><label class="form-label">Objeto do contrato *</label><textarea class="form-input" rows="2" placeholder="Descreva brevemente o serviço contratado..."></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Valor mensal (R$) *</label><input class="form-input" type="text" placeholder="0,00"></div>
+            <div class="form-group"><label class="form-label">Vigência inicial *</label><input class="form-input" type="date"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-title" style="margin-bottom:14px">Dados bancários</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Banco *</label><input class="form-input" type="text" placeholder="Ex.: Bradesco"></div>
+              <div class="form-group"><label class="form-label">Agência *</label><input class="form-input" type="text" placeholder="0000"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Conta *</label><input class="form-input" type="text" placeholder="00000-0"></div>
+              <div class="form-group"><label class="form-label">Tipo</label><select class="form-input"><option>Corrente</option><option>Poupança</option></select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Chave PIX</label><input class="form-input" type="text" placeholder="CNPJ, e-mail ou telefone"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">Documentos obrigatórios</div>
+            <div id="doc-list">
+              <div class="file-item"><span>📋</span><span class="file-name">Cartão CNPJ</span><span class="badge badge-green file-status">✓ Enviado</span></div>
+              <div class="file-item"><span>📋</span><span class="file-name">Contrato social</span><span class="badge badge-gray file-status">Pendente</span></div>
+              <div class="file-item"><span>📋</span><span class="file-name">Doc. representante legal</span><span class="badge badge-gray file-status">Pendente</span></div>
+              <div class="file-item"><span>📋</span><span class="file-name">Certidões negativas (5)</span><span class="badge badge-gray file-status">Pendente</span></div>
+            </div>
+            <div class="upload-box" style="margin-top:10px" onclick="uploadDoc()">
+              <div class="upload-icon">📎</div>
+              <div class="upload-label">Clique para anexar documentos</div>
+              <div class="upload-hint">PDF, JPG ou PNG — máx. 10MB por arquivo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+        <button class="btn btn-ghost">Salvar rascunho</button>
+        <button class="btn btn-primary" onclick="avancarCadastro()">Avançar para documentos →</button>
+      </div>
+    </div>
+
+    <!-- ANÁLISE -->
+    <div class="screen" id="s-analise">
+      <div class="alert alert-warning"><span>⚠️</span><span><strong>3 processos aguardam análise documental.</strong> O sistema identificou pendências que precisam ser resolvidas antes da geração do contrato.</span></div>
+      <div class="tabs">
+        <div class="tab active" onclick="setTab(this,'tab-pendente')">Pendentes <span class="badge badge-yellow" style="margin-left:4px">3</span></div>
+        <div class="tab" onclick="setTab(this,'tab-aprovado')">Aprovados</div>
+        <div class="tab" onclick="setTab(this,'tab-rejeitado')">Rejeitados</div>
+      </div>
+      <div id="tab-pendente">
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header">
+            <div><div style="font-size:13px;font-weight:600">Clínica Bem Estar Ltda</div><div style="font-size:11px;color:#64748b;margin-top:2px">Cadastrado em 18/06/2025 · Serviços médicos · Fortaleza</div></div>
+            <span class="badge badge-yellow">⏳ Pendente</span>
+          </div>
+          <div class="section-title">Checklist documental</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+            <div class="file-item"><span>📋</span><span class="file-name">Cartão CNPJ</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Contrato social</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Doc. representante</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Certidão negativa INSS</span><span class="badge badge-red file-status">✗ Vencida</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Certidão negativa FGTS</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">3 cotações</span><span class="badge badge-yellow file-status">⚠ Incompleto</span></div>
+          </div>
+          <div class="alert alert-danger" style="margin-bottom:12px"><span>✗</span><div><strong>Irregularidades:</strong><br>· Certidão INSS vencida em 01/05/2025<br>· Cotação nº 2 sem validade especificada (exige 60 dias)</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="flex:1" onclick="toast('✉ E-mail enviado ao prestador')">✉ Notificar prestador</button>
+            <button class="btn btn-success" style="flex:1" onclick="toast('✓ Aprovado! Encaminhando para geração de contrato...')">✓ Aprovar assim mesmo</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div><div style="font-size:13px;font-weight:600">Laboratório Diagnose S/A</div><div style="font-size:11px;color:#64748b;margin-top:2px">Cadastrado em 20/06/2025 · Exames laboratoriais · Caucaia</div></div>
+            <span class="badge badge-yellow">⏳ Em análise</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+            <div class="file-item"><span>📋</span><span class="file-name">Cartão CNPJ</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Contrato social</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Doc. representante</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">Certidões (5)</span><span class="badge badge-green file-status">✓ OK</span></div>
+            <div class="file-item"><span>📋</span><span class="file-name">3 cotações</span><span class="badge badge-green file-status">✓ OK</span></div>
+          </div>
+          <div class="alert alert-success" style="margin-bottom:12px"><span>✓</span><span>Documentação válida. Pronto para gerar contrato.</span></div>
+          <button class="btn btn-primary" style="width:100%" onclick="goTo('geracao',null)">→ Gerar contrato</button>
+        </div>
+      </div>
+      <div id="tab-aprovado" style="display:none"><div class="card"><div style="padding:24px;text-align:center;color:#64748b;font-size:13px">12 processos aprovados este mês</div></div></div>
+      <div id="tab-rejeitado" style="display:none"><div class="card"><div style="padding:24px;text-align:center;color:#64748b;font-size:13px">2 processos rejeitados e devolvidos ao prestador</div></div></div>
+    </div>
+
+    <!-- GERAÇÃO -->
+    <div class="screen" id="s-geracao">
+      <div class="steps">
+        <div class="step step-done">✓ Documentação</div><div class="step-arrow">›</div>
+        <div class="step step-active">② Gerar contrato</div><div class="step-arrow">›</div>
+        <div class="step step-pending">③ Aprovação</div><div class="step-arrow">›</div>
+        <div class="step step-pending">④ PDF + Assinatura</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Configuração do contrato</div>
+          <div class="form-group"><label class="form-label">Prestador</label><input class="form-input" value="Laboratório Diagnose S/A" readonly style="background:#F8FAFC;color:#64748b"></div>
+          <div class="form-group"><label class="form-label">Modelo de contrato *</label><select class="form-input"><option>Selecionar modelo...</option><option selected>Contrato de Prestação de Serviços — Saúde</option><option>Contrato de Fornecimento de Materiais</option><option>Contrato de Locação de Equipamentos</option></select></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Vigência (meses) *</label><select class="form-input"><option>6 meses</option><option selected>12 meses</option><option>24 meses</option></select></div>
+            <div class="form-group"><label class="form-label">Início vigência *</label><input class="form-input" type="date" value="2025-07-01"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Valor mensal (R$) *</label><input class="form-input" value="22.100,00"></div>
+            <div class="form-group"><label class="form-label">Valor anual (R$)</label><input class="form-input" value="265.200,00" readonly style="background:#F8FAFC;color:#64748b"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Unidade favorecida *</label><select class="form-input"><option>UPA Fortaleza Centro</option><option>Hospital São Vicente</option><option selected>Lab. Central Caucaia</option></select></div>
+          <div class="form-group"><label class="form-label">Gestor responsável *</label><input class="form-input" value="Dra. Mariana Costa"></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="toast('⚡ Minuta gerada automaticamente a partir do modelo selecionado')">⚡ Gerar minuta automaticamente</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Prévia do contrato</div><span class="badge badge-blue">Rascunho</span></div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px;font-size:11.5px;color:#374151;line-height:1.7;min-height:280px">
+            <div style="text-align:center;font-weight:700;margin-bottom:8px;font-size:12px">CONTRATO DE PRESTAÇÃO DE SERVIÇOS Nº 047/2025</div>
+            <div style="text-align:center;margin-bottom:12px;font-size:11px;color:#64748b">Instituto São Vicente — Gestão Administrativa</div>
+            <div style="margin-bottom:8px"><strong>Cláusula 1ª — Das partes</strong><br>Contratante: Instituto São Vicente...<br>Contratada: <span style="color:#2196F3">Laboratório Diagnose S/A</span></div>
+            <div style="margin-bottom:8px"><strong>Cláusula 2ª — Do objeto</strong><br>Prestação de <span style="color:#2196F3">exames laboratoriais</span> para <span style="color:#2196F3">Lab. Central Caucaia</span>.</div>
+            <div style="margin-bottom:8px"><strong>Cláusula 3ª — Do valor</strong><br>Mensal: <span style="color:#2196F3">R$ 22.100,00</span> | Anual: R$ 265.200,00</div>
+            <div><strong>Cláusula 4ª — Da vigência</strong><br><span style="color:#2196F3">01/07/2025</span> a <span style="color:#2196F3">30/06/2026</span> (12 meses)</div>
+            <div style="margin-top:10px;color:#94a3b8;font-size:10.5px">(...) demais cláusulas fixas conforme modelo institucional</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-ghost" style="flex:1">✏ Editar cláusula</button>
+            <button class="btn btn-primary" style="flex:1" onclick="toast('✓ Aprovado! Convertendo para PDF...');setTimeout(()=>goTo('assinatura',null),1500)">✓ Aprovar e converter PDF</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">Histórico de aprovações</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot tl-dot-done"></div><div class="tl-title">Documentação validada pelo sistema</div><div class="tl-time">20/06/2025 às 14:32</div></div>
+          <div class="tl-item"><div class="tl-dot tl-dot-done"></div><div class="tl-title">Minuta gerada automaticamente</div><div class="tl-time">20/06/2025 às 14:33</div></div>
+          <div class="tl-item"><div class="tl-dot tl-dot-active"></div><div class="tl-title">Aguardando aprovação do gestor</div><div class="tl-desc">Dra. Mariana Costa — Gestor Contratual</div><div class="tl-time">Enviado em 20/06/2025 às 14:34</div></div>
+          <div class="tl-item"><div class="tl-dot tl-dot-pending"></div><div class="tl-title">Conversão para PDF</div><div class="tl-desc">Pendente</div></div>
+          <div class="tl-item"><div class="tl-dot tl-dot-pending"></div><div class="tl-title">Envio para assinatura digital</div><div class="tl-desc">Pendente</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSINATURA -->
+    <div class="screen" id="s-assinatura">
+      <div class="steps">
+        <div class="step step-done">✓ Documentação</div><div class="step-arrow">›</div>
+        <div class="step step-done">✓ Contrato gerado</div><div class="step-arrow">›</div>
+        <div class="step step-done">✓ Aprovado</div><div class="step-arrow">›</div>
+        <div class="step step-active">④ Assinatura e arquivo</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Contrato nº 047/2025</div><span class="badge badge-orange">Aguardando assinaturas</span></div>
+          <div class="alert alert-info"><span>ℹ</span><span>Convertido para PDF em 21/06/2025 às 09:14. Enviado para assinatura digital.</span></div>
+          <div class="section-title">Status das assinaturas</div>
+          <div class="vig-card" style="cursor:default">
+            <div style="width:36px;height:36px;border-radius:50%;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#1E40AF;flex-shrink:0">MC</div>
+            <div class="vig-left"><div class="vig-name">Dra. Mariana Costa</div><div class="vig-info">Gestora Contratual — Instituto São Vicente</div></div>
+            <span class="badge badge-green">✓ Assinado</span>
+          </div>
+          <div class="vig-card" style="cursor:default">
+            <div style="width:36px;height:36px;border-radius:50%;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#1E40AF;flex-shrink:0">JS</div>
+            <div class="vig-left"><div class="vig-name">João da Silva Souza</div><div class="vig-info">Diretor — Laboratório Diagnose S/A</div></div>
+            <span class="badge badge-yellow">⏳ Pendente</span>
+          </div>
+          <div class="vig-card" style="cursor:default">
+            <div style="width:36px;height:36px;border-radius:50%;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#64748b;flex-shrink:0">T</div>
+            <div class="vig-left"><div class="vig-name">Testemunha 1</div><div class="vig-info">A designar</div></div>
+            <span class="badge badge-gray">Aguardando</span>
+          </div>
+          <div style="margin-top:14px">
+            <div class="section-title">Progresso</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:4px"><span>1 de 3 assinaturas</span><span>33%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:33%;background:#2196F3"></div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn btn-ghost" style="flex:1" onclick="toast('↻ Link reenviado para João da Silva Souza')">↻ Reenviar link</button>
+            <button class="btn btn-warning" style="flex:1;color:#fff" onclick="toast('📁 Contrato arquivado no repositório eletrônico')">📁 Arquivar assinado</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Arquivo de contratos</div>
+          <div class="form-group"><input class="form-input" type="text" placeholder="🔍  Buscar por prestador, nº contrato..."></div>
+          <div class="chip-row">
+            <div class="chip active" onclick="setChip(this)">Todos</div>
+            <div class="chip" onclick="setChip(this)">2025</div>
+            <div class="chip" onclick="setChip(this)">2024</div>
+            <div class="chip" onclick="setChip(this)">Saúde</div>
+            <div class="chip" onclick="setChip(this)">Fortaleza</div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Nº</th><th>Prestador</th><th>Data</th><th>Versão</th></tr></thead>
+            <tbody>
+              <tr><td>046/2025</td><td>Transporte Saúde</td><td>15/06/2025</td><td><span class="badge badge-green">v1</span></td></tr>
+              <tr><td>045/2025</td><td>Farmácia Central</td><td>10/06/2025</td><td><span class="badge badge-blue">v2 aditivo</span></td></tr>
+              <tr><td>044/2025</td><td>Clínica São João</td><td>01/06/2025</td><td><span class="badge badge-green">v1</span></td></tr>
+              <tr><td>043/2025</td><td>TechLab</td><td>20/05/2025</td><td><span class="badge badge-green">v1</span></td></tr>
+              <tr><td>042/2025</td><td>Boa Vista</td><td>10/05/2025</td><td><span class="badge badge-blue">v3 aditivo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIGÊNCIA -->
+    <div class="screen" id="s-vigencia">
+      <div class="alert alert-danger"><span>🔴</span><span><strong>5 contratos exigem ação imediata.</strong> Clique para definir renovação, encerramento ou substituição.</span></div>
+      <div class="grid-2">
+        <div>
+          <div class="section-title">Vencidos</div>
+          <div class="vig-card" style="border-left:3px solid #E53935;border-radius:0 8px 8px 0" onclick="abrirDecisao('Farmácia Central ME','Vencido há 7 dias')">
+            <div class="vig-left"><div class="vig-name">Farmácia Central ME</div><div class="vig-info">Caucaia · Medicamentos · R$ 6.200/mês</div></div>
+            <div class="vig-days"><div class="vig-days-num" style="color:#E53935">-7</div><div class="vig-days-label">dias</div></div>
+          </div>
+          <div class="vig-card" style="border-left:3px solid #E53935;border-radius:0 8px 8px 0" onclick="abrirDecisao('Equipamentos Med Ltda','Vencido há 3 dias')">
+            <div class="vig-left"><div class="vig-name">Equipamentos Med Ltda</div><div class="vig-info">Sobral · Locação de equipamentos · R$ 3.100/mês</div></div>
+            <div class="vig-days"><div class="vig-days-num" style="color:#E53935">-3</div><div class="vig-days-label">dias</div></div>
+          </div>
+          <div class="section-title" style="margin-top:16px">Vencendo em até 7 dias</div>
+          <div class="vig-card" style="border-left:3px solid #F57C00;border-radius:0 8px 8px 0" onclick="abrirDecisao('Transporte Saúde S/A','Vence em 5 dias')">
+            <div class="vig-left"><div class="vig-name">Transporte Saúde S/A</div><div class="vig-info">Maracanaú · Transporte pacientes · R$ 9.800/mês</div></div>
+            <div class="vig-days"><div class="vig-days-num" style="color:#F57C00">5</div><div class="vig-days-label">dias</div></div>
+          </div>
+          <div class="section-title" style="margin-top:16px">Vencendo em 15–30 dias</div>
+          <div class="vig-card" onclick="abrirDecisao('Boa Vista Manutenção','Vence em 21 dias')">
+            <div class="vig-left"><div class="vig-name">Boa Vista Manutenção</div><div class="vig-info">Sobral · Manutenção predial · R$ 4.300/mês</div></div>
+            <div class="vig-days"><div class="vig-days-num" style="color:#F57C00">21</div><div class="vig-days-label">dias</div></div>
+          </div>
+          <div class="vig-card" onclick="abrirDecisao('Clínica Bem Estar','Vence em 28 dias')">
+            <div class="vig-left"><div class="vig-name">Clínica Bem Estar Ltda</div><div class="vig-info">Fortaleza · Serviços médicos · R$ 14.000/mês</div></div>
+            <div class="vig-days"><div class="vig-days-num" style="color:#F57C00">28</div><div class="vig-days-label">dias</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Configuração de alertas</div>
+          <div class="alert alert-info" style="margin-bottom:14px"><span>ℹ</span><span>Alertas enviados automaticamente por e-mail e no sistema.</span></div>
+          <div class="form-group">
+            <label class="form-label">Notificar com antecedência de</label>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" checked> 30 dias</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" checked> 15 dias</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" checked> 7 dias</label>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Destinatários dos alertas</label><textarea class="form-input" rows="3">gestor@isv.com.br
+juridico@isv.com.br</textarea></div>
+          <button class="btn btn-primary" style="width:100%" onclick="toast('✓ Configurações salvas')">Salvar configurações</button>
+          <div style="margin-top:18px">
+            <div class="section-title">Histórico de alertas enviados</div>
+            <div style="font-size:12px;color:#374151">
+              <div style="padding:6px 0;border-bottom:1px solid #F1F5F9">🔔 Farmácia Central — 30 dias <span style="color:#94a3b8;float:right">16/05</span></div>
+              <div style="padding:6px 0;border-bottom:1px solid #F1F5F9">🔔 Farmácia Central — 15 dias <span style="color:#94a3b8;float:right">01/06</span></div>
+              <div style="padding:6px 0;border-bottom:1px solid #F1F5F9">🔔 Farmácia Central — 7 dias <span style="color:#94a3b8;float:right">09/06</span></div>
+              <div style="padding:6px 0">🔔 Transporte Saúde — 30 dias <span style="color:#94a3b8;float:right">10/06</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="screen" id="s-relatorios">
+      <div class="chip-row" style="margin-bottom:20px">
+        <div class="chip active" onclick="setChip(this)">Geral</div>
+        <div class="chip" onclick="setChip(this)">Por município</div>
+        <div class="chip" onclick="setChip(this)">Por fornecedor</div>
+        <div class="chip" onclick="setChip(this)">Por gestor</div>
+        <div class="chip" onclick="setChip(this)">Financeiro</div>
+      </div>
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">Total de contratos</div><div class="stat-value">142</div><div class="stat-sub">Ano vigente 2025</div></div>
+        <div class="stat-card"><div class="stat-label">Valor total contratado</div><div class="stat-value" style="font-size:18px">R$ 4,2M</div><div class="stat-sub">Mensal: R$ 348k</div></div>
+        <div class="stat-card"><div class="stat-label">Aditivos gerados</div><div class="stat-value">23</div><div class="stat-sub">Taxa de renovação: 78%</div></div>
+        <div class="stat-card"><div class="stat-label">Tempo médio de aprovação</div><div class="stat-value" style="font-size:18px">2,4d</div><div class="stat-sub">Meta: menos de 3 dias</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Contratos por município</div>
+          <table class="table">
+            <thead><tr><th>Município</th><th>Ativos</th><th>A vencer</th><th>Valor/mês</th></tr></thead>
+            <tbody>
+              <tr><td>Fortaleza</td><td>58</td><td><span class="badge badge-yellow">7</span></td><td>R$ 148k</td></tr>
+              <tr><td>Caucaia</td><td>31</td><td><span class="badge badge-yellow">4</span></td><td>R$ 82k</td></tr>
+              <tr><td>Maracanaú</td><td>22</td><td><span class="badge badge-yellow">3</span></td><td>R$ 61k</td></tr>
+              <tr><td>Sobral</td><td>18</td><td><span class="badge badge-yellow">2</span></td><td>R$ 41k</td></tr>
+              <tr><td>Outros</td><td>9</td><td>2</td><td>R$ 16k</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">Aditivos por contrato</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Boa Vista Manutenção</span><span style="color:#64748b">3 aditivos</span></div><div class="progress-bar"><div class="progress-fill" style="width:100%;background:#2196F3"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Farmácia Central</span><span style="color:#64748b">2 aditivos</span></div><div class="progress-bar"><div class="progress-fill" style="width:66%;background:#2196F3"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>TechLab Diagnósticos</span><span style="color:#64748b">2 aditivos</span></div><div class="progress-bar"><div class="progress-fill" style="width:66%;background:#2196F3"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Clínica São João</span><span style="color:#64748b">1 aditivo</span></div><div class="progress-bar"><div class="progress-fill" style="width:33%;background:#BFDBFE"></div></div></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <button class="btn btn-ghost" style="flex:1;font-size:12px" onclick="toast('⬇ Exportando CSV...')">⬇ Exportar CSV</button>
+            <button class="btn btn-ghost" style="flex:1;font-size:12px" onclick="toast('⬇ Exportando PDF...')">⬇ Exportar PDF</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Histórico completo de contratos</div><div style="display:flex;gap:8px"><input class="form-input" style="width:200px" placeholder="🔍 Buscar..."><button class="btn btn-ghost" style="font-size:12px">Filtros</button></div></div>
+        <table class="table">
+          <thead><tr><th>Nº</th><th>Prestador</th><th>Município</th><th>Unidade</th><th>Gestor</th><th>Vigência</th><th>Valor/mês</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>047/2025</td><td>Lab. Diagnose</td><td>Caucaia</td><td>Lab. Central</td><td>M. Costa</td><td>01/07/25–30/06/26</td><td>R$ 22.100</td><td><span class="badge badge-blue">Em aprovação</span></td></tr>
+            <tr><td>046/2025</td><td>Transporte Saúde</td><td>Maracanaú</td><td>UPA Norte</td><td>R. Alves</td><td>15/06/25–15/07/25</td><td>R$ 9.800</td><td><span class="badge badge-yellow">A vencer</span></td></tr>
+            <tr><td>045/2025</td><td>Farmácia Central</td><td>Caucaia</td><td>UBS Caucaia</td><td>M. Costa</td><td>10/06/24–10/06/25</td><td>R$ 6.200</td><td><span class="badge badge-red">Vencido</span></td></tr>
+            <tr><td>044/2025</td><td>Clínica São João</td><td>Fortaleza</td><td>Hosp. São Vicente</td><td>A. Lima</td><td>01/06/25–31/12/25</td><td>R$ 18.500</td><td><span class="badge badge-green">Ativo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL vigência -->
+<div class="modal-overlay" id="modal-vigencia">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-v-title">Decisão de vigência</div>
+      <button class="modal-close" onclick="fecharModal('modal-vigencia')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warning" style="margin-bottom:14px"><span>⚠</span><span id="modal-v-status"></span></div>
+      <div class="section-title">Qual será a decisão?</div>
+      <div style="display:grid;gap:8px">
+        <div id="opt-renovar" style="border:1px solid #E2E8F0;border-radius:8px;padding:12px;cursor:pointer" onclick="decidir('renovar')">
+          <div style="font-weight:600;font-size:13px;margin-bottom:3px">↻ Renovar contrato</div>
+          <div style="font-size:12px;color:#64748b">Gera aditivo automaticamente com novo prazo. Segue para assinatura digital.</div>
+          <div class="form-row" style="margin-top:8px;display:none" id="renovar-fields">
+            <div class="form-group"><label class="form-label">Novo prazo (meses)</label><select class="form-input"><option>6</option><option selected>12</option><option>24</option></select></div>
+            <div class="form-group"><label class="form-label">Novo valor mensal</label><input class="form-input" placeholder="R$ 0,00"></div>
+          </div>
+        </div>
+        <div style="border:1px solid #E2E8F0;border-radius:8px;padding:12px;cursor:pointer" onclick="decidir('encerrar')">
+          <div style="font-weight:600;font-size:13px;margin-bottom:3px">✗ Encerrar contrato</div>
+          <div style="font-size:12px;color:#64748b">Gera termo de distrato. Prestador recebe notificação e cópia assinada.</div>
+        </div>
+        <div style="border:1px solid #E2E8F0;border-radius:8px;padding:12px;cursor:pointer" onclick="decidir('substituir')">
+          <div style="font-weight:600;font-size:13px;margin-bottom:3px">⇄ Substituir prestador</div>
+          <div style="font-size:12px;color:#64748b">Inicia novo ciclo de cadastro. Este contrato será encerrado após novo ser assinado.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modal-vigencia')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarDecisao()">Confirmar decisão</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1a2b42;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;display:none;z-index:200;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,0.2)"></div>
+
+<script>
+const titles={dashboard:'Dashboard',cadastro:'Novo prestador',analise:'Análise documental',geracao:'Geração e aprovação',assinatura:'Assinatura e arquivamento',vigencia:'Vigência e alertas',relatorios:'Relatórios gerenciais'};
+function goTo(id,navEl){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.getElementById('topbar-title').textContent=titles[id];
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl){navEl.classList.add('active');}
+  document.getElementById('content').scrollTop=0;
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function setTab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-pendente','tab-aprovado','tab-rejeitado'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none';});
+  document.getElementById(id).style.display='block';
+}
+function setChip(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+function uploadDoc(){const items=document.querySelectorAll('#doc-list .badge-gray');if(items.length>0){items[0].className='badge badge-green file-status';items[0].textContent='✓ Enviado';toast('✓ Documento enviado com sucesso');}else{toast('Todos os documentos já foram enviados');}}
+function avancarCadastro(){toast('Rascunho salvo. Avançando...');setTimeout(()=>goTo('analise',null),1000);}
+function abrirDecisao(nome,status){document.getElementById('modal-v-title').textContent=nome;document.getElementById('modal-v-status').textContent=status+' — defina o encaminhamento.';document.getElementById('modal-vigencia').classList.add('open');}
+function fecharModal(id){document.getElementById(id).classList.remove('open');}
+function decidir(tipo){
+  document.querySelectorAll('#modal-vigencia [style*="border:1px"]').forEach(el=>{el.style.borderColor='#E2E8F0';el.style.background='';});
+  const cards=document.querySelectorAll('#modal-vigencia [style*="border:1px"]');
+  const map={renovar:0,encerrar:1,substituir:2};
+  if(cards[map[tipo]]){cards[map[tipo]].style.borderColor='#2196F3';cards[map[tipo]].style.background='#EFF6FF';}
+  document.getElementById('renovar-fields').style.display=tipo==='renovar'?'grid':'none';
+}
+function confirmarDecisao(){fecharModal('modal-vigencia');toast('✓ Decisão registrada. Documento gerado automaticamente.');}
+</script>
+</body>
+</html>
