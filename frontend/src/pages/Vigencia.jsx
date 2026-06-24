@@ -41,7 +41,7 @@ function Modal({ alerta, onClose, onConfirm }) {
   async function confirmar() {
     if (!tipo) return;
     setSalvando(true);
-    await onConfirm(alerta.contratoId, tipo, texto, tipo === 'RENOVACAO' ? novoValor : undefined);
+    await onConfirm(alerta.contratoId, tipo, texto, tipo === 'RENOVACAO' ? novoValor : undefined, tipo === 'RENOVACAO' ? novoPrazo : undefined);
     setSalvando(false);
   }
 
@@ -147,11 +147,19 @@ export default function Vigencia() {
 
   useEffect(carregar, []);
 
-  async function confirmarDecisao(contratoId, tipo, textoDocumento, novoValor) {
-    const novaVigenciaFim = tipo === 'RENOVACAO'
-      ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-      : undefined;
-    await api.post(`/contratos/${contratoId}/aditivo`, { tipo, textoDocumento: textoDocumento || `Decisão: ${tipo}`, novaVigenciaFim });
+  async function confirmarDecisao(contratoId, tipo, textoDocumento, novoValor, novoPrazo) {
+    let novaVigenciaFim;
+    if (tipo === 'RENOVACAO') {
+      const d = new Date();
+      d.setMonth(d.getMonth() + parseInt(novoPrazo || '12', 10));
+      novaVigenciaFim = d.toISOString().split('T')[0];
+    }
+    await api.post(`/contratos/${contratoId}/aditivo`, {
+      tipo,
+      textoDocumento: textoDocumento || `Decisão: ${tipo}`,
+      novaVigenciaFim,
+      novoValor: novoValor ? parseFloat(String(novoValor).replace(',', '.')) : undefined,
+    });
     setModalAlerta(null);
     carregar();
   }

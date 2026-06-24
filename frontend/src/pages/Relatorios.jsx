@@ -49,6 +49,8 @@ export default function Relatorios() {
     if (c.status === 'ATIVO') {
       acc[mun].ativos++;
       acc[mun].valor += c.valorMensal;
+      const dias = Math.ceil((new Date(c.vigenciaFim) - new Date()) / (1000 * 60 * 60 * 24));
+      if (dias <= 30) acc[mun].aVencer++;
     }
     return acc;
   }, {});
