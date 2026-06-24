@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { Card, Badge, Button, Alert } from '../components/ui';
 
@@ -46,6 +47,7 @@ function DocChecklist({ documentos }) {
 }
 
 function PrestadorCard({ p, onAnalisar, analisando }) {
+  const navigate = useNavigate();
   const [color, label] = STATUS_BADGE[p.status] || ['gray', p.status];
   const pendencias = p.documentos?.filter((d) => d.status !== 'OK') || [];
   const jaAnalisado = ['DOCUMENTACAO_OK', 'DOCUMENTACAO_PENDENTE'].includes(p.status);
@@ -93,7 +95,7 @@ function PrestadorCard({ p, onAnalisar, analisando }) {
           </Button>
         )}
         {p.status === 'DOCUMENTACAO_OK' && (
-          <Button onClick={() => window.location.href = '/geracao'}>→ Gerar contrato</Button>
+          <Button onClick={() => navigate('/geracao')}>→ Gerar contrato</Button>
         )}
       </div>
     </div>

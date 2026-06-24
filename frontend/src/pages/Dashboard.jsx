@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { Card, StatCard, Badge } from '../components/ui';
 
@@ -69,6 +70,7 @@ function DonutChart({ ativos, aVencer, vencidos }) {
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [contratos, setContratos] = useState([]);
   const [alertas, setAlertas] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -178,7 +180,7 @@ export default function Dashboard() {
                   <td className="px-3 py-2.5 border-b border-[#F1F5F9]">
                     <button
                       className="text-[11px] font-medium text-[#64748b] border border-[#CBD5E1] px-2 py-0.5 rounded hover:bg-[#F1F5F9]"
-                      onClick={() => window.location.href = isVencer || vencidoDisplay ? '/vigencia' : '/geracao'}
+                      onClick={() => navigate(isVencer || vencidoDisplay ? '/vigencia' : '/geracao')}
                     >
                       {isVencer || vencidoDisplay ? 'Renovar' : 'Abrir'}
                     </button>

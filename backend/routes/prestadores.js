@@ -46,20 +46,30 @@ router.post('/', upload.any(), async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  const prestadores = await prisma.prestador.findMany({
-    include: { documentos: true },
-    orderBy: { createdAt: 'desc' },
-  });
-  res.json(prestadores);
+  try {
+    const prestadores = await prisma.prestador.findMany({
+      include: { documentos: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(prestadores);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.get('/:id', async (req, res) => {
-  const prestador = await prisma.prestador.findUnique({
-    where: { id: Number(req.params.id) },
-    include: { documentos: true, contratos: true },
-  });
-  if (!prestador) return res.status(404).json({ error: 'Prestador não encontrado' });
-  res.json(prestador);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
+  try {
+    const prestador = await prisma.prestador.findUnique({
+      where: { id },
+      include: { documentos: true, contratos: true },
+    });
+    if (!prestador) return res.status(404).json({ error: 'Prestador não encontrado' });
+    res.json(prestador);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

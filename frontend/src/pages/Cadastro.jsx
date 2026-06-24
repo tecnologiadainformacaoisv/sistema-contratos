@@ -129,9 +129,12 @@ function Etapa2({ arquivos, onFile, onBack, onNext }) {
           <FileBox key={campo} label={label} campo={campo} multiple={!!multiple} arquivos={arquivos} onFile={onFile} />
         ))}
       </div>
+      {!todos && (
+        <Alert type="warning">Anexe todos os documentos obrigatórios acima para avançar.</Alert>
+      )}
       <div className="flex justify-between mt-4">
         <Button variant="ghost" onClick={onBack}>← Voltar</Button>
-        <Button onClick={onNext}>Avançar para cotações →</Button>
+        <Button onClick={onNext} disabled={!todos}>Avançar para cotações →</Button>
       </div>
     </Card>
   );

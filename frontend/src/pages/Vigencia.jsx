@@ -160,12 +160,9 @@ export default function Vigencia() {
   const criticos = alertas.filter((a) => a.diasRestantes > 0 && a.diasRestantes <= 7);
   const atencao = alertas.filter((a) => a.diasRestantes > 7);
 
-  const historico = [
-    { texto: `Farmácia Central — 30 dias`, data: '16/05' },
-    { texto: `Farmácia Central — 15 dias`, data: '01/06' },
-    { texto: `Farmácia Central — 7 dias`, data: '09/06' },
-    { texto: `Transporte Saúde — 30 dias`, data: '10/06' },
-  ];
+  // Histórico real de alertas enviados será preenchido quando o disparo
+  // de e-mail estiver integrado (model AlertaLog ainda não existe).
+  const historico = [];
 
   return (
     <>
@@ -237,12 +234,16 @@ export default function Vigencia() {
           <div className="bg-white rounded-[10px] border border-[#E2E8F0] p-5">
             <div className="text-[11px] font-bold text-[#94a3b8] uppercase tracking-wider mb-3">Histórico de alertas enviados</div>
             <div className="text-[12.5px] text-[#374151]">
-              {historico.map((h, i) => (
-                <div key={i} className="flex justify-between py-1.5 border-b border-[#F1F5F9] last:border-0">
-                  <span>🔔 {h.texto}</span>
-                  <span className="text-[#94a3b8]">{h.data}</span>
-                </div>
-              ))}
+              {historico.length === 0 ? (
+                <p className="text-[12px] text-[#94a3b8]">Nenhum alerta enviado ainda.</p>
+              ) : (
+                historico.map((h, i) => (
+                  <div key={i} className="flex justify-between py-1.5 border-b border-[#F1F5F9] last:border-0">
+                    <span>🔔 {h.texto}</span>
+                    <span className="text-[#94a3b8]">{h.data}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

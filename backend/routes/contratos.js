@@ -35,20 +35,30 @@ router.post('/gerar', async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  const contratos = await prisma.contrato.findMany({
-    include: { prestador: true, aditivos: true, logsAprovacao: true },
-    orderBy: { createdAt: 'desc' },
-  });
-  res.json(contratos);
+  try {
+    const contratos = await prisma.contrato.findMany({
+      include: { prestador: true, aditivos: true, logsAprovacao: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(contratos);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 router.get('/:id', async (req, res) => {
-  const contrato = await prisma.contrato.findUnique({
-    where: { id: Number(req.params.id) },
-    include: { prestador: true, aditivos: true, logsAprovacao: true },
-  });
-  if (!contrato) return res.status(404).json({ error: 'Contrato não encontrado' });
-  res.json(contrato);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
+  try {
+    const contrato = await prisma.contrato.findUnique({
+      where: { id },
+      include: { prestador: true, aditivos: true, logsAprovacao: true },
+    });
+    if (!contrato) return res.status(404).json({ error: 'Contrato não encontrado' });
+    res.json(contrato);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Etapa 4 — aprovação (ou edição) pelo gestor, com registro em histórico para auditoria.
