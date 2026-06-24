@@ -20,7 +20,7 @@ router.post('/', upload.any(), async (req, res) => {
         municipio: dados.municipio,
         unidadeFavorecida: dados.unidadeFavorecida,
         objetoContrato: dados.objetoContrato,
-        valorMensal: parseFloat(dados.valorMensal),
+        valorMensal: parseFloat(String(dados.valorMensal || '0').replace(/\./g, '').replace(',', '.')) || 0,
         vigenciaInicial: new Date(dados.vigenciaInicial),
         banco: dados.banco,
         agencia: dados.agencia,
