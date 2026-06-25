@@ -69,7 +69,7 @@ export default function Sidebar() {
             <div className="text-[10px] text-white/35">TI — ISV</div>
           </div>
         </div>
-        <div className="text-[9px] text-white/20 mt-2 tracking-wider">v0.1.1</div>
+        <div className="text-[9px] text-white/20 mt-2 tracking-wider">v0.2.0</div>
       </div>
     </div>
   );
