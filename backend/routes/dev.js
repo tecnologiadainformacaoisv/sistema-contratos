@@ -11,7 +11,8 @@ router.post('/reset-demo', async (req, res) => {
     await resetDemoData(prisma);
     res.json({ ok: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('[dev/reset-demo]', err);
+    res.status(500).json({ error: 'Falha ao resetar ambiente de demonstração' });
   }
 });
 
