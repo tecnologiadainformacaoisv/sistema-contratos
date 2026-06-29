@@ -12,10 +12,24 @@ const devRouter = require('./routes/dev');
 
 const app = express();
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const ALLOWED_ORIGINS = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map(o => o.trim());
+
+// Aceita também qualquer subdomínio de túnel configurado no vite.config.js
+const TUNNEL_PATTERNS = ['.ngrok-free.dev', '.ngrok-free.app', '.trycloudflare.com', '.loca.lt'];
 
 app.use(helmet());
-app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin) return cb(null, true); // same-origin ou ferramentas sem header Origin
+    const allowed =
+      ALLOWED_ORIGINS.includes(origin) ||
+      TUNNEL_PATTERNS.some(p => origin.endsWith(p));
+    cb(allowed ? null : new Error('Origin não permitida pelo CORS'), allowed);
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
