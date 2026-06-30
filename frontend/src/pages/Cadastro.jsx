@@ -4,6 +4,16 @@ import { Card, Button, Input, Select, Textarea, Alert, Steps } from '../componen
 
 const MUNICIPIOS = ['Fortaleza', 'Caucaia', 'Maracanaú', 'Sobral', 'Outros'];
 
+const UNIDADES_MEDIDA = ['un', 'kg', 'g', 'l', 'ml', 'pct', 'cx', 'fardo', 'm²', 'm', 'h', 'mês', 'serv'];
+
+// Etapas 7 e 8 — define para qual gestor de área os avisos de vencimento serão roteados.
+const SETORES = [
+  ['ADMINISTRATIVO', 'Administrativo'],
+  ['RH', 'Recursos Humanos'],
+  ['COMPRAS', 'Compras'],
+  ['FINANCEIRO', 'Financeiro'],
+];
+
 const mask = {
   cnpj: (v) => v.replace(/\D/g, '').slice(0, 14)
     .replace(/^(\d{2})(\d)/, '$1.$2')
@@ -79,7 +89,7 @@ function FileBox({ label, campo, multiple, arquivos, onFile }) {
 function Etapa1({ form, onChange, onNext }) {
   function valido() {
     return form.razaoSocial && form.cnpj && form.representanteNome && form.representanteCpf &&
-      form.municipio && form.objetoContrato && form.valorMensal && form.vigenciaInicial &&
+      form.municipio && form.setor && form.objetoContrato && form.valorMensal && form.vigenciaInicial &&
       form.banco && form.agencia && form.conta;
   }
   return (
@@ -102,9 +112,17 @@ function Etapa1({ form, onChange, onNext }) {
           </Select>
           <Input label="Unidade favorecida *" value={form.unidadeFavorecida || ''} onChange={(e) => onChange('unidadeFavorecida', e.target.value)} placeholder="Ex.: UPA Fortaleza" required />
         </div>
+        <Select label="Setor responsável *" value={form.setor || ''} onChange={(e) => onChange('setor', e.target.value)} required>
+          <option value="">Selecionar...</option>
+          {SETORES.map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
+        </Select>
         <Textarea label="Objeto do contrato *" rows={2} value={form.objetoContrato || ''} onChange={(e) => onChange('objetoContrato', e.target.value)} placeholder="Descreva brevemente o serviço contratado..." required />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           <Input label="Valor mensal (R$) *" value={form.valorMensal || ''} onChange={(e) => onChange('valorMensal', mask.valor(e.target.value))} placeholder="0,00" inputMode="numeric" required />
+          <Select label="Unidade" value={form.unidadeMedida || ''} onChange={(e) => onChange('unidadeMedida', e.target.value)}>
+            <option value="">—</option>
+            {UNIDADES_MEDIDA.map((u) => <option key={u}>{u}</option>)}
+          </Select>
           <Input label="Vigência inicial *" type="date" value={form.vigenciaInicial || ''} onChange={(e) => onChange('vigenciaInicial', e.target.value)} required />
         </div>
       </Card>
@@ -213,8 +231,9 @@ function Etapa4({ form, arquivos, onBack, onSubmit, enviando }) {
           ['CPF representante', form.representanteCpf],
           ['Município', form.municipio],
           ['Unidade', form.unidadeFavorecida],
+          ['Setor', SETORES.find(([v]) => v === form.setor)?.[1] || '—'],
           ['Objeto', form.objetoContrato],
-          ['Valor mensal', `R$ ${form.valorMensal}`],
+          ['Valor mensal', `R$ ${form.valorMensal}${form.unidadeMedida ? ` / ${form.unidadeMedida}` : ''}`],
           ['Vigência inicial', form.vigenciaInicial],
           ['Banco', `${form.banco} — Ag. ${form.agencia} C/C ${form.conta}`],
           ['PIX', form.pix || '—'],

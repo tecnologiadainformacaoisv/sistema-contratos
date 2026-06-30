@@ -42,8 +42,9 @@ function gerarPdfContrato({ contrato, prestador }) {
       doc.font('Helvetica-Bold').fontSize(11).text('Cláusula 3ª — Do Valor').moveDown(0.3);
       const mensal = contrato.valorMensal?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00';
       const anual = (contrato.valorMensal * 12)?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) || '0,00';
+      const unidade = prestador?.unidadeMedida ? ` / ${prestador.unidadeMedida}` : '';
       doc.font('Helvetica').fontSize(10.5)
-        .text(`Valor mensal: R$ ${mensal}  |  Valor anual: R$ ${anual}`)
+        .text(`Valor mensal: R$ ${mensal}${unidade}  |  Valor anual: R$ ${anual}`)
         .moveDown(1);
 
       doc.font('Helvetica-Bold').fontSize(11).text('Cláusula 4ª — Da Vigência').moveDown(0.3);

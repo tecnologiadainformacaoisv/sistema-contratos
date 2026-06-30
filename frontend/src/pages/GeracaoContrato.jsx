@@ -81,6 +81,42 @@ function ContratoPreview({ contrato, prestador }) {
   );
 }
 
+function ValidacaoContainer({ contrato, enviando, onConfirmar, onCancelar }) {
+  const p = contrato.prestador;
+  const valor = `R$ ${contrato.valorMensal?.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}${p?.unidadeMedida ? ` / ${p.unidadeMedida}` : ''}`;
+  const vigencia = `${contrato.vigenciaInicio ? new Date(contrato.vigenciaInicio).toLocaleDateString('pt-BR') : '—'} a ${contrato.vigenciaFim ? new Date(contrato.vigenciaFim).toLocaleDateString('pt-BR') : '—'}`;
+
+  const campos = [
+    ['Prestador', p?.razaoSocial],
+    ['CNPJ', p?.cnpj],
+    ['Setor', p?.setor],
+    ['Objeto', p?.objetoContrato],
+    ['Valor mensal', valor],
+    ['Vigência', vigencia],
+  ];
+
+  return (
+    <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4 mt-2">
+      <div className="text-[12px] font-bold text-[#1E40AF] mb-2.5">Confira os dados antes de enviar ao fornecedor</div>
+      {campos.map(([label, val]) => (
+        <div key={label} className="flex gap-3 py-1 text-[12px]">
+          <span className="text-[#64748b] w-28 shrink-0">{label}</span>
+          <span className="text-[#1a2b42] font-medium">{val || '—'}</span>
+        </div>
+      ))}
+      <Alert type="info">
+        Ao confirmar, o contrato é aprovado e enviado automaticamente ao fornecedor — sem passo manual separado (envio por e-mail ainda pendente de configuração).
+      </Alert>
+      <div className="flex gap-2">
+        <Button disabled={enviando} onClick={onConfirmar}>
+          {enviando ? 'Enviando...' : '✓ Confirmar e enviar ao fornecedor'}
+        </Button>
+        <Button variant="ghost" onClick={onCancelar}>← Voltar</Button>
+      </div>
+    </div>
+  );
+}
+
 export default function GeracaoContrato() {
   const [prestadores, setPrestadores] = useState([]);
   const [contratos, setContratos] = useState([]);
@@ -88,6 +124,8 @@ export default function GeracaoContrato() {
   const [form, setForm] = useState({ modelo: '', meses: '12' });
   const [gerando, setGerando] = useState(false);
   const [editando, setEditando] = useState(null);
+  const [revisando, setRevisando] = useState(null);
+  const [confirmando, setConfirmando] = useState(null);
   const [erro, setErro] = useState(null);
   const [contratoGerado, setContratoGerado] = useState(null);
   const [prestadorSelecionado, setPrestadorSelecionado] = useState(null);
@@ -138,7 +176,17 @@ export default function GeracaoContrato() {
       textoMinutaEditado,
     });
     setEditando(null);
+    setRevisando(null);
     carregar();
+  }
+
+  async function confirmarEnvio(contratoId) {
+    setConfirmando(contratoId);
+    try {
+      await aprovar(contratoId);
+    } finally {
+      setConfirmando(null);
+    }
   }
 
   const prestSel = prestadores.find((p) => p.id === Number(form.prestadorId));
@@ -238,9 +286,9 @@ export default function GeracaoContrato() {
                           <Button onClick={() => aprovar(c.id, document.getElementById(`minuta-${c.id}`).value)}>
                             Salvar e aprovar
                           </Button>
-                        ) : (
+                        ) : revisando !== c.id && (
                           <>
-                            <Button onClick={() => aprovar(c.id)}>✓ Aprovar</Button>
+                            <Button onClick={() => setRevisando(c.id)}>✓ Aprovar</Button>
                             <Button variant="ghost" onClick={() => setEditando(c.id)}>✏ Editar cláusula</Button>
                           </>
                         )
@@ -256,6 +304,15 @@ export default function GeracaoContrato() {
                         </a>
                       )}
                     </div>
+
+                    {revisando === c.id && (
+                      <ValidacaoContainer
+                        contrato={c}
+                        enviando={confirmando === c.id}
+                        onConfirmar={() => confirmarEnvio(c.id)}
+                        onCancelar={() => setRevisando(null)}
+                      />
+                    )}
                   </div>
                   <div>
                     <div className="text-[11px] font-bold text-[#94a3b8] uppercase tracking-wider mb-3">Histórico</div>

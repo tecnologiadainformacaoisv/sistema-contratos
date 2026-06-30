@@ -4,6 +4,8 @@ const { gerarMinutaContrato } = require('../services/claude');
 const { carregarModelo } = require('../services/modelos');
 const { gerarPdfContrato } = require('../services/pdf');
 const { enviarParaAssinatura } = require('../services/assinatura');
+const { arquivarPdf } = require('../services/arquivamento');
+const uploadAssinado = require('../middleware/uploadAssinado');
 const { STATUS_CONTRATO, TIPO_ADITIVO } = require('../constants');
 
 const router = express.Router();
@@ -65,12 +67,15 @@ router.get('/:id', async (req, res) => {
 });
 
 // Etapa 4 — aprovação (ou edição) pelo gestor, com registro em histórico para auditoria.
+// Etapa 5 — após a validação do gestor, o envio ao fornecedor é automático (sem passo manual
+// separado). Envio por e-mail ainda não configurado (ver CLAUDE.md, decisão pendente) — por ora
+// apenas registra a solicitação, como o stub de enviarParaAssinatura já fazia.
 router.post('/:id/aprovar', async (req, res) => {
   try {
     const { usuario, textoMinutaEditado, observacao } = req.body;
     const contratoId = Number(req.params.id);
 
-    const contrato = await prisma.contrato.update({
+    await prisma.contrato.update({
       where: { id: contratoId },
       data: {
         status: STATUS_CONTRATO.APROVADO,
@@ -86,6 +91,25 @@ router.post('/:id/aprovar', async (req, res) => {
         acao: textoMinutaEditado ? 'APROVADO_COM_EDICAO' : 'APROVADO',
         usuario,
         observacao: observacao || null,
+      },
+    });
+
+    await enviarParaAssinatura({
+      contratoId,
+      signatarios: ['Gestor ISV', 'Representante do prestador', 'Testemunha 1'],
+    });
+
+    const contrato = await prisma.contrato.update({
+      where: { id: contratoId },
+      data: { status: STATUS_CONTRATO.AGUARDANDO_ASSINATURA },
+    });
+
+    await prisma.logAprovacao.create({
+      data: {
+        contratoId,
+        acao: 'ENVIADO_FORNECEDOR',
+        usuario,
+        observacao: 'Envio automático ao fornecedor (e-mail pendente de configuração).',
       },
     });
 
@@ -116,33 +140,23 @@ router.get('/:id/pdf', async (req, res) => {
   }
 });
 
-// Etapa 6 — envio para assinatura digital (integração ainda não definida, ver CLAUDE.md).
-router.post('/:id/assinatura', async (req, res) => {
-  try {
-    const contratoId = Number(req.params.id);
-    const { signatarios } = req.body;
-
-    const resultado = await enviarParaAssinatura({ contratoId, signatarios });
-
-    await prisma.contrato.update({
-      where: { id: contratoId },
-      data: { status: STATUS_CONTRATO.AGUARDANDO_ASSINATURA },
-    });
-
-    res.json(resultado);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Etapa 7 — arquivamento após coleta de todas as assinaturas; contrato passa a ATIVO.
-router.post('/:id/arquivar', async (req, res) => {
+// Etapa 7 — recebe o contrato já assinado (escaneado) e arquiva; contrato passa a ATIVO.
+// Substitui o fluxo anterior, que marcava ATIVO sem nenhum arquivo real anexado.
+router.post('/:id/upload-assinado', uploadAssinado.single('arquivo'), async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
+  if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado' });
   try {
+    const caminho = arquivarPdf({ contratoId: id, buffer: req.file.buffer });
+
     const contrato = await prisma.contrato.update({
       where: { id },
-      data: { status: STATUS_CONTRATO.ATIVO, assinadoEm: new Date() },
+      data: {
+        status: STATUS_CONTRATO.ATIVO,
+        assinadoEm: new Date(),
+        pdfCaminho: caminho,
+        metodoAssinatura: req.body.metodoAssinatura || 'Não informado',
+      },
     });
 
     await prisma.logAprovacao.create({
@@ -150,13 +164,14 @@ router.post('/:id/arquivar', async (req, res) => {
         contratoId: id,
         acao: 'ARQUIVADO',
         usuario: req.body.usuario || 'Sistema',
-        observacao: 'Assinaturas coletadas. Contrato arquivado e ativo.',
+        observacao: `Contrato assinado anexado (${req.body.metodoAssinatura || 'método não informado'}) e arquivado.`,
       },
     });
 
     res.json(contrato);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('[contratos/upload-assinado]', err);
+    res.status(500).json({ error: 'Falha ao arquivar contrato assinado' });
   }
 });
 

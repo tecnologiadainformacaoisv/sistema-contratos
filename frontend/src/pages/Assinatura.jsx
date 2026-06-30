@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { Card, Badge, Button, Steps, Alert } from '../components/ui';
 
+const METODOS_ASSINATURA = ['Físico / Escaneado', 'Gov.br', 'DocuSign', 'D4Sign', 'E-mail', 'Outro'];
+
 const SIGNATARIOS_PADRAO = [
   { papel: 'Gestora Contratual — Instituto São Vicente', iniciais: 'GC' },
   { papel: 'Representante do prestador', iniciais: 'RP' },
@@ -52,10 +54,41 @@ function Signatarios({ contrato }) {
   );
 }
 
+function UploadAssinado({ contratoId, enviando, onEnviar }) {
+  const [arquivo, setArquivo] = useState(null);
+  const [metodo, setMetodo] = useState('');
+
+  return (
+    <div className="mt-3 pt-3 border-t border-[#F1F5F9]">
+      <div className="grid grid-cols-2 gap-2 mb-2">
+        <select
+          value={metodo}
+          onChange={(e) => setMetodo(e.target.value)}
+          className="px-2.5 py-1.5 border border-[#CBD5E1] rounded-md text-[12px] text-[#1a2b42] outline-none focus:border-[#2196F3] bg-white"
+        >
+          <option value="">Sistema de assinatura...</option>
+          {METODOS_ASSINATURA.map((m) => <option key={m}>{m}</option>)}
+        </select>
+        <label className="flex items-center gap-1.5 px-2.5 py-1.5 border border-dashed border-[#CBD5E1] rounded-md text-[12px] text-[#64748b] cursor-pointer hover:border-[#2196F3] hover:bg-[#EFF6FF] transition-colors truncate">
+          📎 {arquivo ? arquivo.name : 'Anexar contrato assinado'}
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" onChange={(e) => setArquivo(e.target.files[0] || null)} />
+        </label>
+      </div>
+      <Button
+        variant="warning"
+        className="w-full"
+        disabled={!arquivo || !metodo || enviando}
+        onClick={() => onEnviar(contratoId, arquivo, metodo)}
+      >
+        {enviando ? 'Enviando...' : '📁 Enviar contrato assinado e arquivar'}
+      </Button>
+    </div>
+  );
+}
+
 export default function Assinatura() {
   const [contratos, setContratos] = useState([]);
   const [todos, setTodos] = useState([]);
-  const [enviando, setEnviando] = useState(null);
   const [arquivando, setArquivando] = useState(null);
   const [busca, setBusca] = useState('');
 
@@ -63,31 +96,25 @@ export default function Assinatura() {
     api.get('/contratos').then((res) => {
       const data = res.data;
       setTodos(data);
-      setContratos(data.filter((c) => ['APROVADO', 'AGUARDANDO_ASSINATURA'].includes(c.status)));
+      // O envio ao fornecedor agora é automático na aprovação (etapa 3) —
+      // contratos chegam aqui já em AGUARDANDO_ASSINATURA.
+      setContratos(data.filter((c) => c.status === 'AGUARDANDO_ASSINATURA'));
     });
   }
 
   useEffect(carregar, []);
 
-  async function arquivar(contratoId) {
+  async function enviarAssinado(contratoId, arquivo, metodoAssinatura) {
     setArquivando(contratoId);
     try {
-      await api.post(`/contratos/${contratoId}/arquivar`, { usuario: 'Gestor Contratual' });
+      const payload = new FormData();
+      payload.append('arquivo', arquivo);
+      payload.append('metodoAssinatura', metodoAssinatura);
+      payload.append('usuario', 'Gestor Contratual');
+      await api.post(`/contratos/${contratoId}/upload-assinado`, payload, { headers: { 'Content-Type': 'multipart/form-data' } });
       carregar();
     } finally {
       setArquivando(null);
-    }
-  }
-
-  async function enviarAssinatura(contratoId) {
-    setEnviando(contratoId);
-    try {
-      await api.post(`/contratos/${contratoId}/assinatura`, {
-        signatarios: ['Gestor ISV', 'Representante do prestador', 'Testemunha 1'],
-      });
-      carregar();
-    } finally {
-      setEnviando(null);
     }
   }
 
@@ -104,14 +131,14 @@ export default function Assinatura() {
       <Steps atual={4} etapas={['Documentação', 'Contrato gerado', 'Aprovado', 'Assinatura e arquivo']} />
 
       <Alert type="warning">
-        Ferramenta de assinatura digital ainda não definida (DocuSign, D4Sign, Gov.br). O envio registra a solicitação localmente.
+        Ferramenta de assinatura digital ainda não definida (DocuSign, D4Sign, Gov.br). O envio ao fornecedor é automático após a aprovação; envio por e-mail ainda pendente de configuração.
       </Alert>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
           {contratos.length === 0 ? (
             <div className="bg-white rounded-[10px] border border-[#E2E8F0] p-8 text-center text-[12.5px] text-[#64748b]">
-              Nenhum contrato aprovado aguardando assinatura.
+              Nenhum contrato aguardando assinatura.
             </div>
           ) : (
             contratos.map((c) => (
@@ -120,16 +147,12 @@ export default function Assinatura() {
                   <div className="text-[13px] font-semibold text-[#374151]">
                     Contrato nº {String(c.id).padStart(3, '0')}/2026
                   </div>
-                  <Badge color={c.status === 'AGUARDANDO_ASSINATURA' ? 'orange' : 'yellow'}>
-                    {c.status === 'AGUARDANDO_ASSINATURA' ? 'Aguardando assinaturas' : 'Aprovado'}
-                  </Badge>
+                  <Badge color="orange">Aguardando assinaturas</Badge>
                 </div>
 
-                {c.status === 'AGUARDANDO_ASSINATURA' && (
-                  <Alert type="info">
-                    Convertido para PDF. Enviado para assinatura digital em {new Date(c.aprovadoEm || Date.now()).toLocaleDateString('pt-BR')}.
-                  </Alert>
-                )}
+                <Alert type="info">
+                  Convertido para PDF. Enviado ao fornecedor em {new Date(c.aprovadoEm || Date.now()).toLocaleDateString('pt-BR')}.
+                </Alert>
 
                 <div className="text-[12px] text-[#64748b] mb-3">{c.prestador?.razaoSocial}</div>
 
@@ -147,26 +170,9 @@ export default function Assinatura() {
                   <Button variant="ghost" className="flex-1" onClick={() => alert('Link reenviado (mock)')}>
                     ↻ Reenviar link
                   </Button>
-                  {c.status === 'APROVADO' && (
-                    <Button
-                      className="flex-1"
-                      disabled={enviando === c.id}
-                      onClick={() => enviarAssinatura(c.id)}
-                    >
-                      {enviando === c.id ? 'Enviando...' : 'Enviar para assinatura'}
-                    </Button>
-                  )}
-                  {c.status === 'AGUARDANDO_ASSINATURA' && (
-                    <Button
-                      variant="warning"
-                      className="flex-1"
-                      disabled={arquivando === c.id}
-                      onClick={() => arquivar(c.id)}
-                    >
-                      {arquivando === c.id ? 'Arquivando...' : '📁 Arquivar assinado'}
-                    </Button>
-                  )}
                 </div>
+
+                <UploadAssinado contratoId={c.id} enviando={arquivando === c.id} onEnviar={enviarAssinado} />
               </div>
             ))
           )}

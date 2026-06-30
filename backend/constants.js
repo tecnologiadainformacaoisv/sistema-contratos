@@ -31,4 +31,44 @@ const TIPO_ADITIVO = {
 
 const ALERTA_DIAS = [30, 15, 7];
 
-module.exports = { STATUS_PRESTADOR, STATUS_CONTRATO, STATUS_DOCUMENTO, TIPO_ADITIVO, ALERTA_DIAS };
+const UNIDADES_MEDIDA = [
+  'un',    // unidade
+  'kg',    // quilograma
+  'g',     // grama
+  'l',     // litro
+  'ml',    // mililitro
+  'pct',   // pacote
+  'cx',    // caixa
+  'fardo',
+  'm²',    // metro quadrado
+  'm',     // metro linear
+  'h',     // hora
+  'mês',   // serviços mensais
+  'serv',  // serviço avulso
+];
+
+const SETORES = {
+  ADMINISTRATIVO: 'Administrativo',
+  RH: 'Recursos Humanos',
+  COMPRAS: 'Compras',
+  FINANCEIRO: 'Financeiro',
+};
+
+// Etapas 7 e 8 — gestor(es) responsável(is) por setor, para onde os avisos de vencimento são roteados.
+const GESTORES_POR_SETOR = {
+  ADMINISTRATIVO: ['Juliano', 'Gean'],
+  RH: ['Brena'],
+  COMPRAS: ['Brenda'],
+  FINANCEIRO: ['Tati'],
+};
+
+module.exports = {
+  STATUS_PRESTADOR,
+  STATUS_CONTRATO,
+  STATUS_DOCUMENTO,
+  TIPO_ADITIVO,
+  ALERTA_DIAS,
+  UNIDADES_MEDIDA,
+  SETORES,
+  GESTORES_POR_SETOR,
+};

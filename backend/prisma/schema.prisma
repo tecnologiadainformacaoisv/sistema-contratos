@@ -23,8 +23,10 @@ model Prestador {
   representanteCargo String
   municipio          String
   unidadeFavorecida  String
+  setor              String?
   objetoContrato     String
   valorMensal        Float
+  unidadeMedida      String?
   vigenciaInicial    DateTime
   banco              String
   agencia            String
@@ -62,6 +64,7 @@ model Contrato {
   aprovadoEm     DateTime?
   pdfCaminho     String?
   assinadoEm     DateTime?
+  metodoAssinatura String?
   vigenciaInicio DateTime
   vigenciaFim    DateTime
   valorMensal    Float
