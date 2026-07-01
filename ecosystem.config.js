@@ -17,7 +17,7 @@ module.exports = {
       name: 'isv-tunel',
       script: 'C:\\tools\\ngrok.exe',
       interpreter: 'none',
-      args: 'http --domain=xerox-baffle-saddled.ngrok-free.dev 5173',
+      args: 'http --url=xerox-baffle-saddled.ngrok-free.dev 5173',
       cwd: root,
     },
   ],
