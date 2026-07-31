@@ -3,11 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// SQLite nao suporta enum nativo no Prisma; valores validados em backend/constants.js
+// Postgres suporta enum nativo, mas mantemos como String por compatibilidade com o legado SQLite; valores validados em backend/constants.js
 // StatusPrestador: CADASTRO_PENDENTE | EM_ANALISE | DOCUMENTACAO_OK | DOCUMENTACAO_PENDENTE
 // StatusContrato: MINUTA_GERADA | AGUARDANDO_APROVACAO | APROVADO | AGUARDANDO_ASSINATURA | ATIVO | VENCIDO | ENCERRADO | SUBSTITUIDO
 // StatusDocumento: OK | VENCIDO | AUSENTE | INCOMPLETO

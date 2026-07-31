@@ -1,19 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+const { uploadContratoAssinado } = require('./supabaseStorage');
 
-const ARQUIVO_DIR = path.join(__dirname, '..', 'storage', 'contratos');
-
-function garantirDiretorio() {
-  fs.mkdirSync(ARQUIVO_DIR, { recursive: true });
-}
-
-// Etapa 7 — arquiva o PDF assinado em repositório eletrônico local com controle de versão por timestamp.
-function arquivarPdf({ contratoId, buffer }) {
-  garantirDiretorio();
-  const nomeArquivo = `contrato-${contratoId}-${Date.now()}.pdf`;
-  const caminho = path.join(ARQUIVO_DIR, nomeArquivo);
-  fs.writeFileSync(caminho, buffer);
-  return caminho;
+// Etapa 7 — arquiva o PDF assinado no Supabase Storage (bucket privado), com controle de versão por timestamp.
+async function arquivarPdf({ contratoId, buffer }) {
+  return uploadContratoAssinado({ contratoId, buffer });
 }
 
 module.exports = { arquivarPdf };

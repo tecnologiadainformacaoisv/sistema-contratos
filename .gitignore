@@ -8,6 +8,9 @@ backend/prisma/dev.db
 backend/prisma/dev.db-journal
 backend/storage/
 
+# Estado local do Supabase CLI (metadados de vínculo do projeto, não é código)
+supabase/
+
 # Editor
 .vscode/
 .DS_Store

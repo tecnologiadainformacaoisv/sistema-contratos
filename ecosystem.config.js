@@ -13,12 +13,5 @@ module.exports = {
       script: path.join(root, 'frontend', 'node_modules', 'vite', 'bin', 'vite.js'),
       cwd: path.join(root, 'frontend'),
     },
-    {
-      name: 'isv-tunel',
-      script: 'C:\\tools\\ngrok.exe',
-      interpreter: 'none',
-      args: 'http --url=xerox-baffle-saddled.ngrok-free.dev 5173',
-      cwd: root,
-    },
   ],
 };

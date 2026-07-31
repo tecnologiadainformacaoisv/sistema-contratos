@@ -147,7 +147,7 @@ router.post('/:id/upload-assinado', uploadAssinado.single('arquivo'), async (req
   if (!Number.isInteger(id)) return res.status(400).json({ error: 'ID inválido' });
   if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado' });
   try {
-    const caminho = arquivarPdf({ contratoId: id, buffer: req.file.buffer });
+    const caminho = await arquivarPdf({ contratoId: id, buffer: req.file.buffer });
 
     const contrato = await prisma.contrato.update({
       where: { id },

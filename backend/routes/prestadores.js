@@ -1,6 +1,7 @@
 const express = require('express');
 const prisma = require('../prismaClient');
 const upload = require('../middleware/upload');
+const { uploadDocumentoPrestador } = require('../services/supabaseStorage');
 const { STATUS_PRESTADOR } = require('../constants');
 
 const router = express.Router();
@@ -9,6 +10,17 @@ const router = express.Router();
 router.post('/', upload.any(), async (req, res) => {
   try {
     const dados = req.body;
+    const documentosData = await Promise.all((req.files || []).map(async (file) => ({
+      tipo: file.fieldname,
+      nomeArquivo: file.originalname,
+      caminho: await uploadDocumentoPrestador({
+        buffer: file.buffer,
+        mimetype: file.mimetype,
+        ext: upload.ALLOWED_MIMES[file.mimetype] || '.bin',
+      }),
+      status: 'INCOMPLETO',
+    })));
+
     const prestador = await prisma.prestador.create({
       data: {
         razaoSocial: dados.razaoSocial,
@@ -30,12 +42,7 @@ router.post('/', upload.any(), async (req, res) => {
         pix: dados.pix || null,
         status: STATUS_PRESTADOR.CADASTRO_PENDENTE,
         documentos: {
-          create: (req.files || []).map((file) => ({
-            tipo: file.fieldname,
-            nomeArquivo: file.originalname,
-            caminho: file.path,
-            status: 'INCOMPLETO',
-          })),
+          create: documentosData,
         },
       },
       include: { documentos: true },
