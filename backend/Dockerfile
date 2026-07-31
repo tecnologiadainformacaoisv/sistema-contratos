@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:22-slim
 
 # Prisma's query engine needs OpenSSL on Debian-slim images.
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
