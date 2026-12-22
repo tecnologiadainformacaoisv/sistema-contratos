@@ -8,8 +8,8 @@
 
 Este projeto fica em `Desenvolvimento/projeto-sistema-contratos/`. Padrões globais:
 
-- **Referência de comandos e agentes:** `../COMANDOS-CLAUDE.md`
-- **Template de CLAUDE.md:** `../shared/CLAUDE.template.md`
+- **Referência de comandos e agentes:** `Desenvolvimento/docs/padroes/comandos-claude.md`
+- **Template de CLAUDE.md:** `Desenvolvimento/shared/templates/CLAUDE.template.md`
 - **Assets/estilos/componentes compartilhados:** `../shared/`
 
 > ⚠️ NÃO ler nem indexar outras pastas `projeto-*` ou `pessoal-*` sem solicitação explícita.
@@ -202,8 +202,8 @@ User: [lista de documentos com metadados]
 
 - Protótipo visual: `prototype/sistema_contratos.html`
 - Documentos de especificação originais: `docs/`
-- Comandos Claude Code: `../COMANDOS-CLAUDE.md`
-- Template CLAUDE.md: `../shared/CLAUDE.template.md`
+- Comandos Claude Code: `Desenvolvimento/docs/padroes/comandos-claude.md`
+- Template CLAUDE.md: `Desenvolvimento/shared/templates/CLAUDE.template.md`
 
 ---
 
