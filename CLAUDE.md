@@ -6,13 +6,13 @@
 
 ## Ecossistema (ISV / Desenvolvimento)
 
-Este projeto fica em `Desenvolvimento/projeto-sistema-contratos/`. Padrões globais:
+Este projeto fica em `Desenvolvimento/sistemas/administrativo/sistema-contratos/`. Padrões globais:
 
 - **Referência de comandos e agentes:** `Desenvolvimento/docs/padroes/comandos-claude.md`
 - **Template de CLAUDE.md:** `Desenvolvimento/shared/templates/CLAUDE.template.md`
-- **Assets/estilos/componentes compartilhados:** `../shared/`
+- **Assets/estilos/componentes compartilhados:** `Desenvolvimento/shared/`
 
-> ⚠️ NÃO ler nem indexar outras pastas `projeto-*` ou `pessoal-*` sem solicitação explícita.
+> ⚠️ NÃO ler nem indexar outras pastas de `Desenvolvimento/sistemas/` sem solicitação explícita.
 
 ---
 
